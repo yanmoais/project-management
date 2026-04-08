@@ -1,0 +1,215 @@
+@import "../../common/layout.css";
+
+.automation-management-view {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 禁用 layout-container 的滚动，避免双重滚动条 */
+.automation-management-view .layout-container {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.project-groups {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+
+.group-section-collapse {
+  min-height: 100%;
+  padding: 0;
+}
+
+.right-content {
+  min-width: 500px !important;
+  min-height: 0;
+  overflow: hidden !important;
+}
+
+/* 主内容区弹性列布局，确保内部列表区域可滚动 */
+.unified-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ====== 分组折叠面板 - 全新层级设计 ====== */
+
+/* 折叠面板整体 */
+.group-section-collapse .el-collapse {
+  border: none;
+}
+
+/* 每个分组卡片 */
+.group-section-collapse .el-collapse-item {
+  margin-bottom: 20px;
+  border: 1px solid #e8ecf1;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.group-section-collapse .el-collapse-item:hover {
+  box-shadow: 0 4px 16px rgba(64, 158, 255, 0.1);
+  border-color: #c6defe;
+}
+
+/* 分组头部 - 白底 + 左侧色条 */
+.group-section-collapse .el-collapse-item__header {
+  height: auto;
+  line-height: normal;
+  padding: 0;
+  border-bottom: 1px solid #ebeef5;
+  background-color: #fff;
+}
+
+/* 隐藏默认箭头 */
+.group-section-collapse .el-collapse-item__arrow {
+  display: none;
+}
+
+.group-section-collapse .el-collapse-item__wrap {
+  border-bottom: none;
+}
+
+/* 表格区域 - 浅灰底色与头部形成层级区分 */
+.group-section-collapse .el-collapse-item__content {
+  padding: 0;
+  background-color: #fafbfc;
+}
+
+/* 折叠头部容器 */
+.custom-collapse-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 14px 20px 14px 0;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  border-left: 4px solid #409eff;
+  position: relative;
+}
+
+.custom-collapse-header:hover {
+  background-color: #f7f9fc;
+}
+
+/* 头部左侧 */
+.group-header-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-left: 16px;
+}
+
+/* 折叠箭头图标 */
+.collapse-icon {
+  color: #909399;
+  font-size: 13px;
+  transition: transform 0.3s;
+  flex-shrink: 0;
+}
+
+/* 分组标题 */
+.group-title {
+  font-weight: 700;
+  font-size: 15px;
+  color: #303133;
+  letter-spacing: 0.3px;
+}
+
+/* 用例数量标签 */
+.group-header-left > .el-tag {
+  background-color: #f0f5ff;
+  color: #409eff;
+  border: 1px solid #d6e8ff;
+  font-size: 12px;
+}
+
+/* 项目属性标签组 */
+.project-info-tags {
+  display: flex;
+  gap: 6px;
+  margin-left: 8px;
+  align-items: center;
+}
+
+.info-tag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  border-radius: 4px;
+  padding: 2px 8px;
+  line-height: 1.6;
+}
+
+/* 头部右侧按钮区域 */
+.group-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ====== 表格样式优化 ====== */
+
+/* 表格整体 */
+.group-section-collapse .el-table {
+  border-radius: 0;
+  --el-table-border-radius-base: 0px;
+}
+
+/* 表头加强 */
+.group-section-collapse .el-table th.el-table__cell {
+  background-color: #f2f6fc !important;
+  color: #4a5568 !important;
+  font-weight: 600;
+  font-size: 13px;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.group-section-collapse .el-table th.el-table__cell:first-child {
+  border-top-left-radius: 0;
+}
+
+.group-section-collapse .el-table th.el-table__cell:last-child {
+  border-top-right-radius: 0;
+}
+
+/* 过期行 */
+.el-table .expired-row {
+  --el-table-tr-bg-color: #fef0f0;
+}
+
+.el-table .expired-row {
+  background-color: #fef0f0 !important;
+}
+
+.el-table--striped .el-table__body tr.el-table__row--striped.expired-row td.el-table__cell {
+  background-color: #fef0f0 !important;
+}
+
+/* 产品名称截断 */
+.product-name-truncate {
+  display: inline-block;
+  max-width: 12em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}

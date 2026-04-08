@@ -1,0 +1,19 @@
+/* 部门名称单元格：与菜单管理列表保持一致的简洁风格 */
+.dept-name-cell {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* 层级图标：使用默认灰色，不做彩色渲染 */
+.dept-icon {
+    flex-shrink: 0;
+    color: #909399;
+    font-size: 14px;
+}
+
+/* 部门名称文字：统一字号颜色，由 el-table 树形缩进表达层级 */
+.dept-name-text {
+    font-size: 14px;
+    color: #303133;
+}

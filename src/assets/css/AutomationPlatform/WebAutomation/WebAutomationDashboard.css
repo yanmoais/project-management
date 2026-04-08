@@ -1,0 +1,241 @@
+@import "../../common/layout.css";
+
+.web-automation-dashboard-view {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.web-automation-dashboard-view .layout-container {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.web-automation-dashboard-view .right-content {
+  min-height: 0;
+}
+
+.dashboard-unified-content {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.dashboard-scrollbar {
+  flex: 1;
+  min-height: 0;
+}
+
+.dashboard-scrollbar :deep(.el-scrollbar__wrap) {
+  overflow-x: hidden;
+}
+
+.page-container {
+  box-sizing: border-box;
+  padding: 20px;
+  background-color: #f5f7fa;
+  min-height: 100%;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 120px;
+}
+
+.stat-title {
+  color: #909399;
+  font-size: 14px;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: bold;
+  color: #303133;
+  margin-top: 10px;
+}
+
+.stat-trend {
+  font-size: 12px;
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+}
+
+.trend-up {
+  color: #67c23a;
+}
+
+.trend-down {
+  color: #f56c6c;
+}
+
+.dashboard-charts {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.chart-card {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+}
+
+.chart-header {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 15px;
+  color: #303133;
+}
+
+.chart-container {
+  height: 300px;
+  width: 100%;
+}
+
+.dashboard-operations {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.recent-activities, .quick-actions {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+}
+
+.section-header {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 15px;
+  color: #303133;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.action-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.action-btn {
+  width: 100%;
+  height: 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-size: 14px;
+}
+
+.action-btn .el-icon {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+
+/* Custom Operations Styles */
+.custom-operations {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+  min-height: 120px;
+  border: 2px dashed #dcdfe6;
+  transition: all 0.3s;
+}
+
+.custom-operations:hover {
+  border-color: #409eff;
+  background-color: #f9fcff;
+}
+
+.custom-action-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  align-items: center;
+  min-height: 60px;
+}
+
+.empty-tip {
+  color: #909399;
+  font-size: 14px;
+  width: 100%;
+  text-align: center;
+  padding: 10px 0;
+  border-radius: 4px;
+}
+
+.custom-btn.action-btn {
+  width: auto !important;
+  height: 40px !important;
+  flex-direction: row !important;
+  padding: 0 20px !important;
+  margin-bottom: 0 !important;
+}
+
+.custom-btn.action-btn .el-icon {
+  margin-bottom: 0 !important;
+  margin-right: 8px;
+  font-size: 16px !important;
+}
+
+.remove-icon {
+  margin-left: 8px;
+  font-size: 14px !important;
+  color: #f56c6c;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.custom-btn:hover .remove-icon {
+  opacity: 1;
+}
+
+.tip-text {
+  font-size: 12px;
+  color: #909399;
+  font-weight: normal;
+  margin-left: 10px;
+}
+
+.draggable-wrapper {
+  cursor: grab;
+}
+
+.draggable-wrapper:active {
+  cursor: grabbing;
+}

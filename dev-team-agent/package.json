@@ -1,0 +1,161 @@
+{
+  "name": "dev-team-agent",
+  "displayName": "开发团队智能体",
+  "description": "面向 GitHub Copilot Agent 的多供应商、多角色、多工作流编排插件",
+  "version": "0.1.3",
+  "publisher": "project-management-platform",
+  "type": "module",
+  "engines": {
+    "vscode": "^1.99.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "files": [
+    "dist/extension.js",
+    "dist/mcp/serverMain.js",
+    "resources/**/*.svg",
+    "package.json"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "开发团队智能体",
+      "properties": {
+        "devTeam.enableAgentTools": {
+          "type": "boolean",
+          "default": false,
+          "description": "是否向 Copilot Agent 暴露开发团队 MCP 工具。关闭时不会自动注册本插件的 Agent 工具。"
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "devTeam.openConfig",
+        "title": "开发团队智能体：打开配置中心",
+        "icon": {
+          "light": "resources/icons/config.svg",
+          "dark": "resources/icons/config.svg"
+        }
+      },
+      {
+        "command": "devTeam.runDefaultWorkflow",
+        "title": "开发团队智能体：运行默认工作流",
+        "icon": {
+          "light": "resources/icons/run.svg",
+          "dark": "resources/icons/run.svg"
+        }
+      },
+      {
+        "command": "devTeam.testConnections",
+        "title": "开发团队智能体：测试全部连接"
+      },
+      {
+        "command": "devTeam.discoverModels",
+        "title": "开发团队智能体：刷新模型目录"
+      },
+      {
+        "command": "devTeam.showDiagnostics",
+        "title": "开发团队智能体：查看环境诊断"
+      },
+      {
+        "command": "devTeam.clearRuntimeLogs",
+        "title": "开发团队智能体：清空运行日志",
+        "icon": {
+          "light": "resources/icons/clear.svg",
+          "dark": "resources/icons/clear.svg"
+        }
+      },
+      {
+        "command": "devTeam.openRuntimeLogs",
+        "title": "开发团队智能体：打开运行日志",
+        "icon": {
+          "light": "resources/icons/logs.svg",
+          "dark": "resources/icons/logs.svg"
+        }
+      },
+      {
+        "command": "devTeam.openAgentChat",
+        "title": "开发团队智能体：打开聊天"
+      },
+      {
+        "command": "devTeam.toggleAgentTools",
+        "title": "开发团队智能体：切换 Agent 工具接入"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "devTeamSidebar",
+          "title": "开发团队",
+          "icon": "resources/devteam-activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "devTeamSidebar": [
+        {
+          "id": "devTeam.agentChat",
+          "name": "聊天",
+          "type": "webview",
+          "visibility": "visible"
+        },
+        {
+          "id": "devTeam.runtimeLogs",
+          "name": "运行日志中心",
+          "type": "webview",
+          "visibility": "collapsed"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "devTeam.openConfig",
+          "when": "view == devTeam.runtimeLogs",
+          "group": "navigation@1"
+        },
+        {
+          "command": "devTeam.clearRuntimeLogs",
+          "when": "view == devTeam.runtimeLogs",
+          "group": "navigation@2"
+        }
+      ]
+    },
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "devteam.agent.servers",
+        "label": "DevTeam Agent Servers"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "npm run compile && npm run bundle",
+    "compile": "tsc -p .",
+    "bundle": "node scripts/bundle.mjs",
+    "watch": "tsc -w -p .",
+    "check": "tsc -p . --noEmit",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package --allow-missing-repository --skip-license",
+    "smoke:siliconflow": "node dist/debug/siliconflowSmoke.js",
+    "smoke:workflow": "node dist/debug/workflowSmoke.js",
+    "regression:vsix": "node scripts/runVsixRegression.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "diff": "^7.0.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/diff": "^7.0.2",
+    "@types/node": "^22.13.8",
+    "@types/vscode": "^1.99.0",
+    "@vscode/vsce": "^3.2.2",
+    "esbuild": "^0.25.3",
+    "typescript": "^5.8.2"
+  }
+}

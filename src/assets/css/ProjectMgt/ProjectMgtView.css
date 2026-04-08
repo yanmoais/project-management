@@ -1,0 +1,87 @@
+@import "@/assets/css/common/layout.css";
+@import "@/assets/css/RequirementMgt/RequirementMgtView.css";
+
+/* 项目管理 样式文件 */
+.project-mgt-view {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.overview-container {
+  height: 100%;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+
+/* ================= 解决详情抽屉全局滚动问题 ================= */
+
+/* 1. 锁死 Drawer 原生的全局滚动，改为弹性布局 */
+:deep(.project-drawer .el-drawer__body) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+  /* 关键：干掉抽屉自带的滚动条 */
+}
+
+/* 2. 让抽屉主体内容区占满剩余高度，并打断弹性盒子无限撑大 */
+.drawer-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* 魔法属性：防止内部内容撑爆父级 */
+  overflow: hidden;
+}
+
+/* 3. 左右分栏容器保持高度限制 */
+.form-layout {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+  /* gap: 20px; 如果左右贴得太近可以加个间距 */
+}
+
+/* 4. 左侧容器 */
+.form-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+
+/* 5. 覆盖你原来写的 el-tabs__content 样式，删掉导致渲染异常的 height: 0 */
+:deep(.detail-tabs .el-tabs__content) {
+  flex: 1;
+  overflow: hidden !important;
+  min-height: 0;
+  height: auto !important;
+}
+
+:deep(.detail-tabs .el-tab-pane) {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 6. 🌟 真正的核心：只让左侧的这个内容区产生滚动条！ */
+.detail-tab-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 10px;
+  /* 稍微留一点右边距，防止滚动条遮挡文字 */
+}
+
+/* 7. 右侧基础信息面板：固定不随左侧滚动 */
+.form-right {
+  flex-shrink: 0;
+  height: 100%;
+  overflow-y: auto;
+  /* 如果某天右侧属性加得太多，右侧内部可以独立滚动，绝不影响左侧 */
+  /* 如果你的外部 CSS 没有写右侧宽度，可以在这里补上，比如：width: 320px; */
+}

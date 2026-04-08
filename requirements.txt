@@ -1,0 +1,119 @@
+# ============================================================
+# 项目管理平台 - 完整依赖清单
+# 环境：.venv（Python 3.12）  生成日期：2026-03-21
+# ============================================================
+
+# ── FastAPI 服务核心 ─────────────────────────────────────────
+fastapi==0.135.1
+uvicorn[standard]==0.42.0
+python-multipart==0.0.22
+python-dotenv==1.2.2
+
+# ── ORM / 数据库驱动 ─────────────────────────────────────────
+SQLAlchemy==2.0.48
+aiomysql==0.3.2
+PyMySQL==1.1.2
+greenlet==3.3.2
+mysql-connector-python==9.6.0
+
+# ── 数据验证（Pydantic） ──────────────────────────────────────
+pydantic==2.12.5
+pydantic-settings==2.13.1
+
+# ── 认证 / 安全 ───────────────────────────────────────────────
+python-jose[cryptography]==3.5.0
+passlib[bcrypt]==1.7.4
+bcrypt==5.0.0
+cryptography==46.0.5
+PyJWT==2.12.1
+
+# ── Redis / Celery 异步任务 ───────────────────────────────────
+redis==7.3.0
+celery==5.6.2
+celery-types==0.26.0
+kombu==5.6.2
+amqp==5.3.1
+vine==5.1.0
+billiard==4.2.4
+eventlet==0.40.3
+
+# ── 数据处理 ─────────────────────────────────────────────────
+pandas==3.0.1
+numpy==2.4.1
+openpyxl==3.1.5
+xlrd==2.0.2
+scipy==1.17.1
+
+# ── 文档解析 / 网页抓取 ────────────────────────────────────────
+lxml==6.0.2
+beautifulsoup4==4.14.3
+html5lib==1.1
+python-docx==1.2.0
+pdfplumber==0.11.9
+PyYAML==6.0.3
+requests==2.32.5
+
+# ── 时间 / 工具库 ────────────────────────────────────────────
+pytz==2026.1.post1
+python-dateutil==2.9.0.post0
+click==8.3.1
+colorama==0.4.6
+coloredlogs==15.0.1
+certifi==2026.1.4
+charset-normalizer==3.4.4
+idna==3.11
+urllib3==2.6.3
+six==1.17.0
+typing_extensions==4.15.0
+packaging==26.0
+
+# ── 测试框架 ─────────────────────────────────────────────────
+pytest==9.0.2
+pytest-asyncio==1.3.0
+allure-pytest==2.15.3
+allure-python-commons==2.15.3
+Faker==40.11.0
+playwright==1.58.0
+
+# ── UI 自动化（PyAutoGUI / Playwright） ───────────────────────
+PyAutoGUI==0.9.54
+MouseInfo==0.1.3
+PyGetWindow==0.0.9
+PyMsgBox==2.0.1
+pyperclip==1.11.0
+PyRect==0.2.0
+PyScreeze==1.0.1
+pytweening==1.2.0
+pyreadline3==3.5.4
+
+# ── 图像识别 / OCR ───────────────────────────────────────────
+ddddocr==1.6.0
+easyocr==1.7.2
+onnxruntime==1.24.4
+opencv-python==4.13.0.90
+pillow==12.1.1
+pytesseract==0.3.13
+torch==2.10.0
+torchvision==0.25.0
+sympy==1.14.0
+mpmath==1.3.0
+protobuf==7.34.1
+flatbuffers==25.12.19
+
+# ── Flask（旧版兼容/遗留接口） ────────────────────────────────
+#Flask==3.0.0
+#Flask-Cors==4.0.0
+Flask-SQLAlchemy==3.1.1
+Werkzeug==3.1.6
+
+# ── Streamlit 数据面板 ────────────────────────────────────────
+streamlit==1.55.0
+
+# ── 其他运行时依赖 ────────────────────────────────────────────
+Pygments==2.19.2
+dnspython==2.8.0
+tzdata==2025.3
+wcwidth==0.6.0
+prompt_toolkit==3.0.52
+cffi==2.0.0
+pycparser==2.23

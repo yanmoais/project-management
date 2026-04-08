@@ -1,0 +1,473 @@
+@import "@/assets/css/common/layout.css";
+
+
+.quality-mgt-view {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ================= 侧边栏及外层布局样式 ================= */
+.sidebar {
+  background-color: #fff;
+  border-right: 1px solid #e6e6e6;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 0;
+}
+
+.sidebar-header {
+  padding: 0 20px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #909399;
+  text-transform: uppercase;
+}
+
+.el-menu-vertical {
+  border-right: none;
+}
+
+.el-menu-item {
+  height: 40px;
+  line-height: 40px;
+  margin: 4px 12px;
+  border-radius: 6px;
+  color: #606266;
+}
+
+.el-menu-item.is-active {
+  background-color: #ecf5ff;
+  color: #409eff;
+  font-weight: 500;
+}
+
+.el-menu-item:hover {
+  background-color: #f5f7fa;
+}
+
+.badge {
+  margin-left: auto;
+  font-size: 12px;
+  color: #909399;
+}
+
+.quick-actions {
+  padding: 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.quick-action-btn {
+  justify-content: flex-start;
+  padding-left: 20px;
+  height: 40px;
+  color: #606266;
+  margin-left: 0;
+}
+
+.quick-action-btn:hover {
+  background-color: #f5f7fa;
+  color: #409eff;
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.total-count {
+  font-size: 13px;
+  color: #909399;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: 8px;
+  padding-left: 12px;
+  border-left: 1px solid #dcdfe6;
+}
+
+.filter-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.filter-item .label {
+  font-size: 13px;
+  color: #606266;
+  font-weight: 500;
+}
+
+.filter-actions {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.title-cell {
+  display: flex;
+  align-items: center;
+}
+
+.title-text {
+  font-weight: 500;
+  color: #303133;
+}
+
+.assignee-cell {
+  display: flex;
+  align-items: center;
+}
+
+.pagination-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid #ebeef5;
+}
+
+.pagination-info {
+  font-size: 13px;
+  color: #909399;
+}
+
+.el-main {
+  padding: 0;
+}
+
+.mr-1 {
+  margin-right: 4px;
+}
+
+.mr-2 {
+  margin-right: 8px;
+}
+
+.mt-4 {
+  margin-top: 16px;
+}
+
+.ml-2 {
+  margin-left: 8px;
+}
+
+.text-primary {
+  color: #409eff;
+}
+
+.text-success {
+  color: #67c23a;
+}
+
+.text-warning {
+  color: #e6a23c;
+}
+
+.text-danger {
+  color: #f56c6c;
+}
+
+.text-info {
+  color: #909399;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.mb-4 {
+  margin-bottom: 16px;
+}
+
+.mt-6 {
+  margin-top: 24px;
+}
+
+
+/* ================= 抽屉防全局滚动与贴边核心逻辑 ================= */
+
+/* 1. 锁死 Drawer 原生全局滚动权 */
+:deep(.defect-drawer .el-drawer__body) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+
+/* 2. 🌟 重点修复：统一增加左侧安全边距，头部和内容一起往右平移，彻底解决贴边错位 */
+.create-mode-container,
+.detail-mode-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  padding-left: 28px;
+  /* 给左侧留出28px的安全距离，完美避开拖拽条 */
+}
+
+/* 3. 头部样式 (左侧已由上级控制，这里左内边距设为0) */
+.drawer-header-custom {
+  padding: 20px 24px 16px 0;
+  border-bottom: 1px solid #e4e7ed;
+  background-color: #fff;
+  flex-shrink: 0;
+}
+
+.drawer-detail-header-custom {
+  padding: 24px 24px 0 0;
+  flex-shrink: 0;
+}
+
+.header-row-1 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.status-dropdown-btn {
+  color: #409eff;
+  border-color: #409eff;
+  padding: 8px 16px;
+  height: 32px;
+  border-radius: 16px;
+}
+
+.status-dropdown-btn:hover,
+.status-dropdown-btn:focus {
+  background-color: #ecf5ff;
+  border-color: #66b1ff;
+  color: #409eff;
+}
+
+.status-dropdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-width: 120px;
+}
+
+.current-tag {
+  color: #409eff;
+  font-size: 12px;
+  margin-left: 12px;
+}
+
+.is-active-status {
+  background-color: #ecf5ff;
+  color: #409eff;
+}
+
+.header-id {
+  font-size: 14px;
+  color: #303133;
+  font-weight: 600;
+  font-family: monospace;
+}
+
+.header-row-2 {
+  display: flex;
+  align-items: center;
+}
+
+.header-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 8px;
+}
+
+/* 4. 核心中间层限制高度 (左侧边距设为0) */
+.drawer-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* 防止撑爆 */
+  overflow: hidden;
+  padding: 20px 24px 0 0;
+  box-sizing: border-box;
+}
+
+/* ================= 新建/编辑模式专属 ================= */
+.drawer-form {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 10px;
+  padding-bottom: 20px;
+}
+
+.drawer-footer {
+  flex-shrink: 0;
+  padding: 16px 24px;
+  border-top: 1px solid #e4e7ed;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  background-color: #fff;
+  margin-left: -28px;
+  /* 底部 footer 拉通回原样 */
+  padding-left: 28px;
+}
+
+/* ================= 详情模式专属 ================= */
+.form-layout {
+  flex: 1;
+  display: flex;
+  gap: 24px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.form-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* 强穿 Tabs 样式 */
+:deep(.detail-tabs) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+:deep(.detail-tabs .el-tabs__header) {
+  flex-shrink: 0;
+  margin-bottom: 12px;
+}
+
+:deep(.detail-tabs .el-tabs__content) {
+  flex: 1;
+  overflow: hidden !important;
+  min-height: 0;
+  height: auto !important;
+}
+
+:deep(.detail-tabs .el-tab-pane) {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 左侧滚动区 */
+.detail-tab-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 10px;
+}
+
+/* 右侧滚动区 */
+.form-right {
+  flex-shrink: 0;
+  height: 100%;
+  overflow-y: auto;
+  width: 320px;
+  padding-right: 10px;
+}
+
+.detail-section {
+  margin-bottom: 24px;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 12px;
+  padding-left: 8px;
+  border-left: 3px solid #409eff;
+}
+
+.detail-text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #606266;
+  padding: 0 12px;
+}
+
+.attributes-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.panel-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 16px;
+}
+
+.attr-item {
+  display: flex;
+  margin-bottom: 16px;
+  font-size: 13px;
+  line-height: 20px;
+  align-items: center;
+}
+
+.attr-label {
+  width: 80px;
+  color: #909399;
+  flex-shrink: 0;
+}
+
+.attr-value {
+  flex: 2;
+  font-weight: 500;
+  color: #303133;
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+}
+
+.editable-field {
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 0 4px;
+  margin: 0 -4px;
+  display: flex;
+  align-items: center;
+  transition: none !important;
+}
+
+.editable-field * {
+  transition: none !important;
+}
+
+.editable-field:hover {
+  box-shadow: 0 0 0 1px var(--el-color-primary-light-8);
+}

@@ -1,0 +1,116 @@
+# ============================================================
+# Apollo 配置中心 Docker Compose 部署文件
+# 包含：Apollo Config Service + Admin Service + Portal + MySQL
+# 访问地址：http://localhost:8070（Portal Web UI）
+# 默认账号：apollo / admin
+# ============================================================
+# 首次启动前，请先执行初始化脚本：
+#   .\apollo-init\Download-SQL.ps1
+# 然后启动：
+#   docker-compose -f docker-compose.apollo.yml up -d
+# ============================================================
+
+services:
+
+  # ── Apollo 专用 MySQL（端口 3307，避免与业务 MySQL 3306 冲突）──
+  apollo-db:
+    image: mysql:8.0
+    container_name: apollo-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: apollo_admin_pw
+      MYSQL_ALLOW_EMPTY_PASSWORD: "no"
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --default-time-zone=+08:00
+    volumes:
+      - apollo-db-data:/var/lib/mysql
+      # 首次启动时自动执行目录下的所有 .sql 文件
+      - ./apollo-init/sql:/docker-entrypoint-initdb.d
+    ports:
+      - "3307:3306"
+    networks:
+      - apollo-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-papollo_admin_pw"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  # ── Apollo Config Service（配置读取服务，FastAPI 客户端连接此服务）──
+  apollo-configservice:
+    image: apolloconfig/apollo-configservice:2.4.0
+    container_name: apollo-configservice
+    restart: unless-stopped
+    depends_on:
+      apollo-db:
+        condition: service_healthy
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://apollo-db:3306/ApolloConfigDB?characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=apollo_admin_pw
+      - JAVA_OPTS=-Xms256m -Xmx512m -Dfile.encoding=UTF-8
+    ports:
+      - "8080:8080"
+    networks:
+      - apollo-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/health | grep -q UP || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
+
+  # ── Apollo Admin Service（配置管理服务，Portal 通过此服务写配置）──
+  apollo-adminservice:
+    image: apolloconfig/apollo-adminservice:2.4.0
+    container_name: apollo-adminservice
+    restart: unless-stopped
+    depends_on:
+      apollo-db:
+        condition: service_healthy
+      apollo-configservice:
+        condition: service_healthy
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://apollo-db:3306/ApolloConfigDB?characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=apollo_admin_pw
+      - JAVA_OPTS=-Xms256m -Xmx512m -Dfile.encoding=UTF-8
+    ports:
+      - "8090:8090"
+    networks:
+      - apollo-net
+
+  # ── Apollo Portal（可视化 Web 配置管理界面）──
+  apollo-portal:
+    image: apolloconfig/apollo-portal:2.4.0
+    container_name: apollo-portal
+    restart: unless-stopped
+    depends_on:
+      apollo-db:
+        condition: service_healthy
+      apollo-configservice:
+        condition: service_healthy
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://apollo-db:3306/ApolloPortalDB?characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=apollo_admin_pw
+      # 声明管理的环境（dev 对应本地开发环境）
+      - APOLLO_PORTAL_ENVS=dev
+      # dev 环境对应的 Config Service 地址（容器内网络名称）
+      - DEV_META=http://apollo-configservice:8080
+      - JAVA_OPTS=-Xms256m -Xmx512m -Dfile.encoding=UTF-8
+    ports:
+      # 8070 端口：Portal Web UI（脱离项目前端，独立访问）
+      - "8070:8070"
+    networks:
+      - apollo-net
+
+networks:
+  apollo-net:
+    driver: bridge
+
+volumes:
+  apollo-db-data:
+    driver: local

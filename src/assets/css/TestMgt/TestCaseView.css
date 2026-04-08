@@ -1,0 +1,432 @@
+@import "@/assets/css/common/layout.css";
+
+/* ================= 全局与侧边栏基础样式 ================= */
+.sidebar {
+  height: 100%;
+  border-right: 1px solid #e6e6e6;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-header {
+  padding: 12px 20px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #909399;
+  text-transform: uppercase;
+}
+
+.right-content {
+  padding: 0;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.unified-content {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-shrink: 0;
+}
+
+.header-left,
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.total-count {
+  font-size: 13px;
+  color: #909399;
+}
+
+.filter-bar-unified {
+  background-color: #f8fafc;
+  padding: 16px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+
+.el-table {
+  flex: 1;
+  overflow: hidden;
+}
+
+.el-table::before {
+  display: none;
+}
+
+.title-text {
+  font-weight: 500;
+  color: #303133;
+}
+
+.hover\:text-primary:hover {
+  color: #409eff;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.directory-row {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.mr-1 {
+  margin-right: 4px;
+}
+
+.mr-2 {
+  margin-right: 8px;
+}
+
+.mb-4 {
+  margin-bottom: 16px;
+}
+
+.mt-6 {
+  margin-top: 24px;
+}
+
+.w-full {
+  width: 100%;
+}
+
+
+/* ================= 抽屉防全局滚动与贴边核心逻辑 ================= */
+
+/* 1. 锁死所有 Drawer 原生全局滚动权 */
+:deep(.test-case-drawer .el-drawer__body),
+:deep(.requirement-drawer .el-drawer__body) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+
+/* 2. 抽屉头部样式 (统一加上28px左边距，避开拖拽条) */
+.drawer-header-custom {
+  padding: 20px 24px 16px 28px;
+  border-bottom: 1px solid #e4e7ed;
+  background-color: #fff;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.header-row-1 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.status-dropdown-btn {
+  color: #409eff;
+  border-color: #409eff;
+  padding: 8px 16px;
+  height: 32px;
+  border-radius: 16px;
+}
+
+.status-dropdown-btn:hover,
+.status-dropdown-btn:focus {
+  background-color: #ecf5ff;
+  border-color: #66b1ff;
+  color: #409eff;
+}
+
+.status-dropdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-width: 120px;
+}
+
+.current-tag {
+  color: #409eff;
+  font-size: 12px;
+  margin-left: 12px;
+}
+
+.header-id {
+  font-size: 14px;
+  color: #303133;
+  font-weight: 600;
+  font-family: monospace;
+}
+
+.header-row-2 {
+  display: flex;
+  align-items: center;
+}
+
+.header-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 8px;
+}
+
+/* 3. 详情模式核心外壳：限制最大高度 */
+.drawer-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* 防止内部内容撑爆父级 */
+  overflow: hidden;
+  padding: 20px 24px 0 28px;
+  /* 左对齐头部 */
+  box-sizing: border-box;
+}
+
+/* 4. 新建/编辑模式专属：由于没有 Tabs，直接在这里接管滚动权 */
+.drawer-form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 20px 24px 20px 28px;
+  /* 左对齐 */
+}
+
+/* ================= 左右分栏通用布局 ================= */
+.form-layout {
+  flex: 1;
+  display: flex;
+  gap: 24px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.form-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* 🌟 特殊处理：针对新建/编辑用例的抽屉，由于左侧没有 Tab，让左侧直接滚动 */
+.drawer-form .form-left {
+  overflow-y: auto;
+  padding-right: 10px;
+}
+
+.form-right {
+  flex-shrink: 0;
+  height: 100%;
+  overflow-y: auto;
+  width: 320px;
+  padding-right: 10px;
+}
+
+/* ================= 详情模式：左侧 Tabs 样式 ================= */
+:deep(.detail-tabs) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+:deep(.detail-tabs .el-tabs__header) {
+  flex-shrink: 0;
+  margin-bottom: 12px;
+}
+
+:deep(.detail-tabs .el-tabs__content) {
+  flex: 1;
+  overflow: hidden !important;
+  min-height: 0;
+  height: auto !important;
+}
+
+:deep(.detail-tabs .el-tab-pane) {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 🌟 左侧内容区：独享局部滚动 */
+.detail-tab-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 10px;
+}
+
+/* ================= 详情模式：右侧属性面板样式 ================= */
+.attributes-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.panel-title {
+  margin-top: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 16px;
+  flex-shrink: 0;
+}
+
+/* 🌟 右侧属性列表：独享局部滚动 */
+.attr-list-container {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.attr-item {
+  display: flex;
+  margin-bottom: 16px;
+  font-size: 13px;
+  line-height: 20px;
+  align-items: center;
+}
+
+.attr-label {
+  width: 80px;
+  color: #909399;
+  flex-shrink: 0;
+}
+
+.attr-value {
+  flex: 2;
+  font-weight: 500;
+  color: #303133;
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+}
+
+/* ================= 表单与富文本细节 ================= */
+.rich-text-section {
+  margin-bottom: 24px;
+}
+
+.section-label {
+  font-size: 14px;
+  color: #606266;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.editor-container {
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  background-color: #fff;
+  min-height: 200px;
+}
+
+.editor-container :deep(.ql-container) {
+  min-height: 157px;
+  font-size: 14px;
+}
+
+.editor-container :deep(.ql-toolbar) {
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  border-bottom: 1px solid #dcdfe6;
+}
+
+/* ================= 评论与附件模块 ================= */
+.detail-section {
+  margin-bottom: 24px;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 12px;
+  padding-left: 8px;
+  border-left: 3px solid #409eff;
+}
+
+.detail-text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #606266;
+  padding: 0 12px;
+}
+
+.comment-placeholder {
+  border: 1px dashed #dcdfe6;
+  border-radius: 4px;
+  padding: 12px;
+  cursor: text;
+  background-color: #f8fafc;
+}
+
+.comment-placeholder:hover {
+  border-color: #409eff;
+  background-color: #f0f2f5;
+}
+
+.placeholder-content {
+  display: flex;
+  align-items: center;
+}
+
+.comment-editor {
+  background-color: #fff;
+  border-radius: 4px;
+}
+
+.editable-field {
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 0 4px;
+  margin: 0 -4px;
+  display: flex;
+  align-items: center;
+}
+
+.editable-field:hover {
+  box-shadow: 0 0 0 1px #ecf5ff;
+}
+
+/* 抽屉拖拽调整宽度 */
+.drawer-resize-handle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+  z-index: 9999;
+  background-color: transparent;
+  transition: background-color 0.2s;
+}
+
+.drawer-resize-handle:hover,
+.drawer-resize-handle:active {
+  background-color: var(--el-color-primary);
+  opacity: 0.5;
+}

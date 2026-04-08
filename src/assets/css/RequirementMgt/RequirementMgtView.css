@@ -1,0 +1,302 @@
+/* ================= 抽屉头部样式 ================= */
+.drawer-header-custom {
+  padding: 12px 40px;
+  border-bottom: 1px solid #e4e7ed;
+  background-color: #fff;
+  overflow-y: hidden;
+  min-height: 0;
+  flex-shrink: 0;
+  /* 防止头部被压缩 */
+  z-index: 10;
+  position: sticky;
+  top: 0;
+}
+
+.header-row-1 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.status-dropdown-btn {
+  color: #409eff;
+  border-color: #409eff;
+  padding: 8px 16px;
+  height: 32px;
+  border-radius: 16px;
+}
+
+.status-dropdown-btn:hover,
+.status-dropdown-btn:focus {
+  background-color: #ecf5ff;
+  border-color: #66b1ff;
+  color: #409eff;
+}
+
+.status-dropdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-width: 120px;
+}
+
+.current-tag {
+  color: #409eff;
+  font-size: 12px;
+  margin-left: 12px;
+}
+
+.is-active-status {
+  background-color: #ecf5ff;
+  color: #409eff;
+}
+
+.header-id {
+  font-size: 14px;
+  color: #303133;
+  font-weight: 600;
+  font-family: monospace;
+}
+
+.header-row-2 {
+  display: flex;
+  align-items: center;
+}
+
+.header-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 8px;
+}
+
+/* ================= 解决抽屉全局滚动核心逻辑 ================= */
+
+/* 1. 锁死 Drawer 原生全局滚动权 */
+:deep(.requirement-drawer .el-drawer__body) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+
+/* 2. 核心中间层：限制最大高度 */
+.drawer-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* 🌟 防止内部内容撑爆父级 */
+  overflow: hidden;
+  /* 防止整体滚动 */
+  padding: 16px 24px 0 40px;
+  box-sizing: border-box;
+}
+
+/* 3. 抽屉内新建/编辑表单 (独享滚动权) */
+.drawer-form {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 10px;
+  padding-bottom: 20px;
+}
+
+.drawer-footer {
+  flex-shrink: 0;
+  padding: 16px 24px;
+  border-top: 1px solid #e4e7ed;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  background-color: #fff;
+}
+
+/* ================= 详情模式通用布局 ================= */
+.form-layout {
+  flex: 1;
+  display: flex;
+  gap: 24px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.form-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* 4. 右侧属性面板整体刚性外壳 */
+.form-right {
+  width: 320px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ================= 左侧详细信息及Tabs样式 ================= */
+.detail-header-actions {
+  padding: 16px 24px;
+  border-bottom: 1px solid #ebeef5;
+  background-color: #fff;
+}
+
+.detail-section {
+  margin-bottom: 24px;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 12px;
+  padding-left: 8px;
+  border-left: 3px solid #409eff;
+}
+
+.detail-text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #606266;
+  padding: 0 12px;
+}
+
+/* 强行穿透 Tabs 样式，锁定高度分配 */
+:deep(.detail-tabs) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+:deep(.detail-tabs .el-tabs__header) {
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+:deep(.detail-tabs .el-tabs__content) {
+  flex: 1;
+  overflow: hidden !important;
+  min-height: 0;
+  height: auto !important;
+}
+
+:deep(.detail-tabs .el-tab-pane) {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 🌟 左侧内容区局部滚动条 */
+.detail-tab-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 10px;
+}
+
+/* ================= 右侧属性面板列表样式 ================= */
+.attributes-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.attributes-panel.read-only {
+  height: fit-content;
+}
+
+.panel-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 16px;
+  flex-shrink: 0;
+}
+
+/* 🌟 右侧列表局部滚动条 */
+.attr-list-container {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 8px;
+  /* 留出一点边距防滚动条遮挡文字 */
+}
+
+.attr-item {
+  display: flex;
+  margin-bottom: 16px;
+  font-size: 13px;
+  line-height: 20px;
+  align-items: center;
+}
+
+.attr-label {
+  width: 80px;
+  color: #909399;
+  flex-shrink: 0;
+}
+
+.attr-value {
+  flex: 2;
+  font-weight: 500;
+  color: #303133;
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+}
+
+.editable-field {
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 0 4px;
+  margin: 0 -4px;
+  display: flex;
+  align-items: center;
+}
+
+.editable-field:hover {
+  box-shadow: 0 0 0 1px var(--el-color-primary-light-8);
+}
+
+/* ================= 其他工具类 ================= */
+.w-full {
+  width: 100%;
+}
+
+.mb-4 {
+  margin-bottom: 16px;
+}
+
+.mt-6 {
+  margin-top: 24px;
+}
+
+/* 抽屉拖拽调整宽度 */
+.drawer-resize-handle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+  z-index: 9999;
+  background-color: transparent;
+  transition: background-color 0.2s;
+}
+
+.drawer-resize-handle:hover,
+.drawer-resize-handle:active {
+  background-color: var(--el-color-primary);
+  opacity: 0.5;
+}
