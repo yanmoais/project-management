@@ -68,7 +68,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['update:modelValue', 'close'])
+defineEmits(['update:modelValue', 'close'])
 
 const currentSize = ref(props.defaultSize)
 const isResizing = ref(false)

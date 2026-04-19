@@ -517,7 +517,7 @@
 
 <script setup>
 import { ref, reactive, onMounted, watch, nextTick, computed } from 'vue'
-import { Plus, Warning, Delete, Rank } from '@element-plus/icons-vue'
+import { Plus, Delete, Rank } from '@element-plus/icons-vue'
 import Sortable from 'sortablejs'
 import { ElMessageBox } from 'element-plus'
 import Message from '@/utils/message'
@@ -607,7 +607,7 @@ const handleTypeChange = async (row, val) => {
     } else {
       Message.error(res.msg || '更新失败')
     }
-  } catch (error) {
+  } catch {
     Message.error('更新失败')
   }
 }
@@ -628,7 +628,7 @@ const handlePriorityChange = async (row, val) => {
     } else {
       Message.error(res.msg || '更新失败')
     }
-  } catch (error) {
+  } catch {
     Message.error('更新失败')
   }
 }
@@ -649,7 +649,7 @@ const handleStatusChange = async (row, val) => {
     } else {
       Message.error(res.msg || '更新失败')
     }
-  } catch (error) {
+  } catch {
     Message.error('更新失败')
   }
 }
@@ -680,7 +680,7 @@ const handleAssigneeChange = async (row, val) => {
     } else {
       Message.error(res.msg || '转交失败')
     }
-  } catch (error) {
+  } catch {
     Message.error('转交失败')
   }
 }
@@ -763,7 +763,7 @@ const saveEdit = async (row, field) => {
     } else {
       Message.error(res.msg || '更新失败')
     }
-  } catch (error) {
+  } catch {
     Message.error('更新失败') 
   }
 }
@@ -847,8 +847,8 @@ const handleQuickCreate = async (row) => {
     } else {
       Message.error(res.msg || '创建失败')
     }
-  } catch (error) {
-    console.error('Create failed:', error)
+  } catch {
+    console.error('创建失败')
     Message.error('创建失败')
   } finally {
     creating.value = false
@@ -867,7 +867,7 @@ const handleDelete = (row) => {
             } else {
                 Message.error(res.msg || '删除失败')
             }
-        } catch (error) {
+        } catch {
             Message.error('删除失败')
         }
     })
@@ -895,8 +895,8 @@ const fetchSubRequirements = async () => {
       tableData.value = items.sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
       emit('update-list', tableData.value)
     }
-  } catch (error) {
-    console.error('Failed to fetch sub-requirements:', error)
+  } catch {
+    console.error('获取子需求列表失败')
   } finally {
     loading.value = false
     nextTick(() => {
@@ -936,8 +936,8 @@ const saveSortOrder = async () => {
 
   try {
     await updateSubRequirementSort(sortData)
-  } catch (error) {
-    console.error('Save sort order failed:', error)
+  } catch {
+    console.error('保存排序失败')
   }
 }
 

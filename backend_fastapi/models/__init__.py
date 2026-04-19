@@ -19,5 +19,14 @@ from .workflow_models import (
     WfBranchExecutionState
 )
 from .ai_testcase_models import (
-    AIGenerationSession, AIGenerationTestPoint, AIKnowledgeDocument
+    AIGenerationSession,
+    AIGenerationTestPoint,
+    AIKnowledgeDocument,
+    AIContextSnapshot,
+    AIRagRetrievalLog,
+    AIAgentTask,
+    AIAgentArtifact,
+    AIAutomationResult,
+    AIPersonalizationLog,
+    AIGenerationQualityLog,
 )

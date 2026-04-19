@@ -1,0 +1,29 @@
+{
+  "task_goal": "完成第一批基础闭环后端开发并回写看板",
+  "summary": "PRD 审查已完成并在第 8 节补入修订，当前先执行第一批基础闭环。请后端先行完成 M-03 Token 统计修复、M-04 会话标题自动命名、M-05 历史会话内容回显，并同步补齐高风险闭环：为会话上下文增加 selected_model_id 全链路透传，为 ai_generation_session、ai_session_message、ai_custom_model_config 等相关读写补 owner_user_id 鉴权，新增 session_title 与 ai_session_message 的持久化和查询，Token 统计优先聚合消息表、失败时回退旧口径。开发一律以 PRD 第 8 节修订后的接口定义为准。",
+  "artifact_paths": [
+    "MD/AITestCaseView页面增强_PRD.md",
+    "artifacts/agent_workflow/20260417_0000_ai_testcase_ui_enhancement/workflow_board.md",
+    ".github/instructions/backend.instructions.md"
+  ],
+  "focus_points": [
+    "以 PRD 第 8 节为准补齐 selected_model_id 全链路：ContextConfigSchema、create_session、update_session_context、get_session_detail",
+    "将 owner_user_id 纳入 ai_generation_session、ai_session_message、ai_custom_model_config 及相关查询鉴权，create_by 仅保留展示",
+    "新增 session_title 字段与自动命名、手动更新、列表和详情返回链路",
+    "新增 ai_session_message 持久化与读取接口，并为老会话提供 legacy_fallback_used 兜底",
+    "修复 Token 统计：优先汇总 ai_session_message，失败时回退 context_budget_json.used_tokens 和 settings.LLM_MAX_TOKENS"
+  ],
+  "workflow_board": "artifacts/agent_workflow/20260417_0000_ai_testcase_ui_enhancement/workflow_board.md",
+  "source_task_id": "DEV-BE-001",
+  "output_contract": {
+    "must_return": [
+      "status",
+      "summary",
+      "workflow_board",
+      "artifacts",
+      "review_requests",
+      "next_actions"
+    ],
+    "max_summary_chars": 400
+  }
+}

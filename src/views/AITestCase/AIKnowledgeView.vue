@@ -58,7 +58,7 @@
             <el-icon class="mr-2">
               <Refresh />
             </el-icon>
-            同步到 Dify
+            重建知识索引
           </el-button>
         </div>
       </el-aside>
@@ -78,7 +78,7 @@
                 </el-icon>
                 <span>{{ currentProjectName }}</span>
               </div>
-              <span class="total-count">共 {{ docList.length }} 个文档</span>
+              <span class="total-count">共 {{ docList.length }} 个知识文档</span>
             </div>
             
             <div class="header-right">
@@ -170,7 +170,7 @@
                 </el-table-column>
 
                 <el-table-column
-                  label="同步状态"
+                  label="索引状态"
                   width="120"
                 >
                   <template #default="{ row }">
@@ -353,7 +353,7 @@ import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Menu, CopyDocument, Upload, Refresh, Collection,
-  Document, CircleCheck, WarnTriangleFilled, List, Clock, Delete, UploadFilled, Connection
+  Document, Clock, Delete, UploadFilled
 } from '@element-plus/icons-vue'
 import { getKnowledgeDocs, deleteKnowledgeDoc, syncKnowledge } from '@/api/AITestCase/knowledge'
 import { getProjectList } from '@/api/RequirementMgt/RequirementMgtView'
@@ -501,20 +501,20 @@ async function handleSync() {
   try {
     const param = { project_id: currentProjectId.value }
     if(!param.project_id) {
-        ElMessage.warning('请先在左侧选择一个项目后进行同步')
+        ElMessage.warning('请先在左侧选择一个项目后重建索引')
         syncLoading.value = false
         return
     }
     const res = await syncKnowledge(param)
     if (res.code === 200) {
-      ElMessage.success('同步指令已下发')
+      ElMessage.success('知识索引重建完成')
       setTimeout(() => loadDocs(), 1500)
     } else {
-      ElMessage.error(res.msg || '同步失败')
+      ElMessage.error(res.msg || '索引重建失败')
     }
   } catch (error) {
-    console.error('同步异常', error)
-    ElMessage.error('同步异常')
+    console.error('重建知识索引异常', error)
+    ElMessage.error('重建知识索引异常')
   } finally {
     syncLoading.value = false
   }
@@ -546,9 +546,10 @@ function getDocTypeTag(type) {
 }
 
 function getSyncStatusLabel(s) {
-  if (s === 'synced') return '已同步'
+  if (s === 'synced') return '已就绪'
+  if (s === 'syncing') return '构建中'
   if (s === 'failed') return '失败'
-  return '待同步'
+  return '待构建'
 }
 
 function getDocIcon(type) {

@@ -1,121 +1,72 @@
 <template>
-  <div class="attachment-panel">
+  <div class="attachment-panel w-full">
+    <!-- 拖拽上传区域 -->
+    <el-upload
+      ref="uploadRef"
+      class="upload-drag-area"
+      drag
+      multiple
+      :auto-upload="false"
+      :show-file-list="false"
+      accept=".txt,.md,.csv,.docx,.xlsx,.pdf,.json,.yaml,.yml,.html,.png,.jpg,.jpeg"
+      :on-change="handleUploadChange"
+    >
+      <div class="el-upload__text flex flex-col items-center justify-center py-6">
+        <div class="w-10 h-10 rounded-full mb-3 flex items-center justify-center bg-white border border-slate-200 text-slate-400 shadow-sm transition-colors group-hover:bg-blue-50 group-hover:text-blue-500 group-hover:border-blue-100">
+          <el-icon :size="20">
+            <UploadFilled />
+          </el-icon>
+        </div>
+        <h4 class="text-[14px] font-medium text-slate-700 mb-1">
+          拖拽 PRD、原型图或设计规范至此处
+        </h4>
+        <p class="text-[12px] text-slate-400">
+          支持 PDF, Word, Markdown, PNG, JPG (最大 50MB)
+        </p>
+      </div>
+    </el-upload>
+
     <!-- 附件列表（有附件时显示） -->
-    <div v-if="attachments.length > 0" class="attachment-list">
+    <div
+      v-if="attachments.length > 0"
+      class="grid grid-cols-2 gap-3 mt-4"
+    >
       <div
         v-for="(att, index) in attachments"
         :key="att.attachment_id || index"
-        class="attachment-item"
-        :class="att.source_type"
+        class="flex items-center gap-3 p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm group hover:border-blue-300 transition-colors relative"
       >
-        <el-icon class="attachment-icon">
-          <Link v-if="att.source_type === 'url'" />
-          <Document v-else />
-        </el-icon>
-        <span class="attachment-name" :title="att.name">{{ att.name }}</span>
-        <el-tag size="small" :type="att.source_type === 'url' ? 'warning' : 'info'" effect="plain">
-          {{ att.source_type === 'url' ? '链接' : '文件' }}
-        </el-tag>
-        <el-tag v-if="att.is_primary" size="small" type="danger" effect="dark">
-          主分析
-        </el-tag>
-        <el-button
-          v-else
-          text
-          size="small"
-          class="primary-btn"
-          @click="handleSetPrimary(index)"
-        >
-          设为主分析
-        </el-button>
-        <el-icon class="attachment-remove" @click="handleRemove(index)">
-          <Close />
-        </el-icon>
-      </div>
-    </div>
-
-    <!-- 操作按钮区 -->
-    <div class="attachment-actions">
-      <!-- 添加文件 -->
-      <el-tooltip content="上传本地文件（支持 .txt .md .docx .xlsx .pdf .csv 等）" placement="top">
-        <el-upload
-          ref="uploadRef"
-          :auto-upload="false"
-          :show-file-list="false"
-          multiple
-          accept=".txt,.md,.csv,.docx,.xlsx,.pdf,.json,.yaml,.yml,.html"
-          :on-change="handleUploadChange"
-        >
-          <el-button
-            text
-            size="small"
-            class="action-btn"
-            :loading="uploading"
+        <div class="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center text-slate-500 shrink-0 border border-slate-100">
+          <el-icon :class="att.source_type === 'image' ? 'text-emerald-500' : 'text-blue-500'">
+            <Document />
+          </el-icon>
+        </div>
+        <div class="flex-1 min-w-0 flex flex-col justify-center">
+          <p
+            class="text-[13px] font-medium text-slate-700 truncate"
+            :title="att.name"
           >
-            <el-icon><UploadFilled /></el-icon>
-            <span>上传文件</span>
-          </el-button>
-        </el-upload>
-      </el-tooltip>
-
-      <!-- 添加链接 -->
-      <el-popover
-        ref="urlPopoverRef"
-        :visible="showUrlInput"
-        placement="top"
-        :width="380"
-        trigger="click"
-      >
-        <template #reference>
-          <el-button
-            text
-            size="small"
-            class="action-btn"
-            @click="showUrlInput = !showUrlInput"
-          >
-            <el-icon><Link /></el-icon>
-            <span>添加链接</span>
-          </el-button>
-        </template>
-        <div class="url-input-popover">
-          <div class="url-input-title">添加文档链接</div>
-          <div class="url-input-desc">支持普通网页、飞书文档等链接</div>
-          <el-input
-            v-model="urlInput"
-            placeholder="请输入链接地址，如 https://..."
-            clearable
-            :disabled="parsingUrl"
-            @keydown.enter="handleAddUrl"
-          >
-            <template #prefix>
-              <el-icon><Link /></el-icon>
-            </template>
-          </el-input>
-          <div class="url-input-footer">
-            <el-button size="small" @click="showUrlInput = false">取消</el-button>
-            <el-button
-              type="primary"
-              size="small"
-              :loading="parsingUrl"
-              :disabled="!urlInput.trim()"
-              @click="handleAddUrl"
-            >
-              {{ parsingUrl ? '解析中...' : '解析并添加' }}
-            </el-button>
+            {{ att.name }}
+          </p>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span
+              v-if="att.is_primary"
+              class="text-[10px] bg-rose-50 text-rose-500 px-1.5 rounded font-medium border border-rose-100"
+            >主分析</span>
+            <span
+              v-else
+              class="text-[10px] text-slate-400 hover:text-blue-500 cursor-pointer transition-colors"
+              @click="handleSetPrimary(index)"
+            >设为主分析</span>
           </div>
         </div>
-      </el-popover>
-
-      <!-- 附件数量统计 -->
-      <el-tag
-        v-if="attachments.length > 0"
-        size="small"
-        type="success"
-        effect="plain"
-        class="attachment-count"
-      >
-        {{ attachments.length }} 个参考材料
-      </el-tag>
+        <button
+          class="w-6 h-6 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-red-500 transition-all opacity-0 group-hover:opacity-100 absolute right-2"
+          @click="handleRemove(index)"
+        >
+          <el-icon><Close /></el-icon>
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -123,7 +74,7 @@
 <script setup>
 /**
  * 附件管理面板组件
- * 功能描述：支持用户上传本地文件和添加URL链接作为 AI 分析的参考材料
+ * 功能描述：支持用户上传本地文件作为 AI 分析的参考材料
  * 参数：
  *   modelValue (Array): 附件列表，每项包含 { name, text, source_type, url? }
  * 事件：
@@ -131,8 +82,8 @@
  */
 import { ref, computed } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Document, Link, Close, UploadFilled } from '@element-plus/icons-vue'
-import { uploadAttachment, parseUrl } from '@/api/AITestCase/aiGeneration'
+import { Document, Close, UploadFilled } from '@element-plus/icons-vue'
+import { uploadAttachment } from '@/api/AITestCase/aiGeneration'
 
 const props = defineProps({
   modelValue: {
@@ -155,12 +106,6 @@ const attachments = computed({
 const uploadRef = ref(null)
 /* 上传加载状态 */
 const uploading = ref(false)
-/* URL 输入弹窗控制 */
-const showUrlInput = ref(false)
-/* URL 输入值 */
-const urlInput = ref('')
-/* URL 解析中状态 */
-const parsingUrl = ref(false)
 
 /* 上传批次定时器 */
 let uploadBatchTimer = null
@@ -243,36 +188,6 @@ function handleUploadChange(uploadFile, uploadFiles) {
 }
 
 /**
- * 处理添加 URL 链接
- */
-async function handleAddUrl() {
-  const url = urlInput.value.trim()
-  if (!url) return
-
-  if (!url.startsWith('http://') && !url.startsWith('https://')) {
-    ElMessage.warning('请输入以 http:// 或 https:// 开头的有效链接')
-    return
-  }
-
-  parsingUrl.value = true
-  try {
-    const res = await parseUrl(url)
-    if (res.code === 200 && res.data) {
-      mergeAttachments([res.data])
-      ElMessage.success(`链接解析成功：${res.data.name}`)
-      urlInput.value = ''
-      showUrlInput.value = false
-    } else {
-      ElMessage.error(res.msg || '链接解析失败')
-    }
-  } catch (error) {
-    ElMessage.error('链接解析失败：' + (error.response?.data?.detail || error.message || '未知错误'))
-  } finally {
-    parsingUrl.value = false
-  }
-}
-
-/**
  * 移除指定附件
  * 参数：
  *   index (number): 附件索引
@@ -298,117 +213,21 @@ function handleSetPrimary(index) {
 </script>
 
 <style scoped>
-.attachment-panel {
-  width: 100%;
-}
-
-.attachment-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 8px 0;
-  max-height: 120px;
-  overflow-y: auto;
-}
-
-.attachment-item {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: var(--el-fill-color-light);
-  border: 1px solid var(--el-border-color-lighter);
-  font-size: 12px;
-  max-width: 420px;
+.upload-drag-area :deep(.el-upload-dragger) {
+  padding: 0;
+  background-color: rgb(248 250 252 / 0.5); /* bg-slate-50/50 */
+  border: 2px dashed #e2e8f0; /* border-slate-200 */
+  border-radius: 0.75rem; /* rounded-xl */
   transition: all 0.2s;
 }
-
-.attachment-item:hover {
-  border-color: var(--el-color-primary-light-5);
-  background: var(--el-color-primary-light-9);
+.upload-drag-area :deep(.el-upload-dragger:hover) {
+  border-color: #60a5fa; /* border-blue-400 */
+  background-color: rgb(239 246 255 / 0.3); /* bg-blue-50/30 */
 }
-
-.attachment-item.url {
-  border-left: 3px solid var(--el-color-warning);
-}
-
-.attachment-item.file {
-  border-left: 3px solid var(--el-color-primary);
-}
-
-.attachment-icon {
-  flex-shrink: 0;
-  color: var(--el-text-color-secondary);
-  font-size: 14px;
-}
-
-.attachment-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 180px;
-  color: var(--el-text-color-regular);
-}
-
-.primary-btn {
-  padding: 0 4px !important;
-  font-size: 12px;
-}
-
-.attachment-remove {
-  flex-shrink: 0;
-  cursor: pointer;
-  color: var(--el-text-color-placeholder);
-  font-size: 12px;
-  transition: color 0.2s;
-}
-
-.attachment-remove:hover {
-  color: var(--el-color-danger);
-}
-
-.attachment-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.action-btn {
-  font-size: 12px;
-  color: var(--el-text-color-secondary) !important;
-  padding: 4px 8px !important;
-}
-
-.action-btn:hover {
-  color: var(--el-color-primary) !important;
-}
-
-.attachment-count {
-  margin-left: auto;
-}
-
-.url-input-popover {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.url-input-title {
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--el-text-color-primary);
-}
-
-.url-input-desc {
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
-}
-
-.url-input-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 4px;
+.upload-drag-area :deep(.el-upload-dragger.is-dragover) {
+  border-color: #3b82f6; /* border-blue-500 */
+  background-color: rgb(239 246 255 / 0.5); /* bg-blue-50/50 */
+  transform: scale(1.01);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); /* shadow-sm */
 }
 </style>

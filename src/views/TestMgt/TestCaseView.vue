@@ -1658,7 +1658,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, shallowRef, onMounted, computed, watch, nextTick } from 'vue'
+import { ref, reactive, shallowRef, onMounted, computed, watch } from 'vue'
 import { useRouter,useRoute } from 'vue-router'
 import { listTestCases, createTestCase, updateTestCase, deleteTestCase, getTestCaseStatistics, getDirectoryList, getTestCaseLogs } from '@/api/TestMgt/TestCase'
 import { listTestPlans } from '@/api/TestMgt/TestPlan'
@@ -1673,7 +1673,7 @@ import DefectListTable from '@/components/DefectListTable.vue'
 import { formatDateTime } from '@/utils/format'
 import {
   Plus, List, Monitor, Timer, Lock, Download, User, Refresh, CirclePlus, Briefcase,
-  ArrowDown, Star, Link, Check, Edit, Warning, View, Delete, Grid, Setting, More
+  ArrowDown, Star, Link, Check, Edit, View, Delete, Grid, Setting, More
 } from '@element-plus/icons-vue'
 import QuillEditor from '@/components/QuillEditor.vue'
 import RequirementListTable from '@/components/RequirementListTable.vue'
@@ -1684,19 +1684,11 @@ import RequirementSelect from '@/components/RequirementSelect.vue'
 import { getDynamicRoleFields } from '@/api/WorkflowMgt/workflowApi'
 import { 
   TEST_CASE_LEVEL_OPTIONS, 
-  TEST_CASE_LEVEL_MAP,
-  PRIORITY_MAP,
-  REQUIREMENT_STATUS_MAP,
-  REQUIREMENT_STATUS_TYPE_MAP,
-  REQUIREMENT_STATUS_PROGRESS_MAP,
-  REQUIREMENT_TYPE_MAP,
-  REQUIREMENT_TYPE_COLOR_MAP,
-  SUB_REQUIREMENT_STATUS_MAP,
-  SUB_REQUIREMENT_STATUS_TYPE_MAP
+  TEST_CASE_LEVEL_MAP
 } from '@/utils/constants'
 
 const userStore = useUserStore()
-const { userList, getUserName, getAvatarColor } = useUserList(true) // 获取用户列表
+const { userList, getAvatarColor } = useUserList(true) // 获取用户列表
 const router = useRouter()
 
 const route = useRoute()
@@ -1824,7 +1816,7 @@ const buildCaseStorageKey = () => {
     const u = JSON.parse(localStorage.getItem('user') || '{}')
     const uid = u?.username || u?.name || 'anonymous'
     return `${base}:${uid}`
-  } catch (e) {
+  } catch {
     return `${base}:anonymous`
   }
 }
@@ -1837,7 +1829,9 @@ const loadCaseFields = () => {
       const arr = JSON.parse(saved)
       activeCaseFields.value = Array.isArray(arr) ? arr : defaultCaseFields
       return
-    } catch (e) {}
+    } catch {
+      // 忽略
+    }
   }
   activeCaseFields.value = defaultCaseFields
 }
@@ -2350,12 +2344,6 @@ const openDirectory = (row) => {
     // router.push({ path: `/test/directory/${row.directory_id}` })
 }
 
-const handleReqSelectVisibleChange = (visible) => {
-    if (visible && reqOptions.value.length === 0) {
-        searchRequirements('')
-    }
-}
-
 const searchRequirements = async (query) => {
     reqSearchLoading.value = true
     try {
@@ -2431,53 +2419,6 @@ const handleDirectoryChange = (val) => {
     // 如果是新建的目录（用户输入的文本），val 会是输入的字符串
     // 如果是选择的，val 是 ID
     form.module_id = val
-}
-
-// Helpers
-const getPriorityType = (priority) => {
-  const map = { high: 'danger', medium: 'warning', low: 'success', Urgent: 'danger', High: 'warning', Medium: 'warning', Low: 'success', P0: 'danger', P1: 'warning', P2: 'warning', P3: 'success' }
-  return map[priority] || 'info'
-}
-
-const getStatusType = (row) => {
-  if (row.is_sub || row.type_category === 'sub_requirement') {
-      return SUB_REQUIREMENT_STATUS_TYPE_MAP[row.status] || 'info'
-  }
-  return REQUIREMENT_STATUS_TYPE_MAP[row.status] || 'info'
-}
-
-const getStatusLabel = (row) => {
-  if (row.is_sub || row.type_category === 'sub_requirement') {
-      return SUB_REQUIREMENT_STATUS_MAP[row.status] || row.status
-  }
-  return REQUIREMENT_STATUS_MAP[row.status] || row.status
-}
-
-const getRequirementTypeType = (type) => {
-  return REQUIREMENT_TYPE_COLOR_MAP[type] || 'info'
-}
-
-const getRequirementTypeLabel = (type) => {
-  return REQUIREMENT_TYPE_MAP[type] || type
-}
-
-const getProgressPercentage = (row) => {
-  if (row.progress !== undefined && row.progress !== null) {
-      return row.progress
-  }
-  if (row.status) {
-      return REQUIREMENT_STATUS_PROGRESS_MAP[row.status] || 0
-  }
-  return 0
-}
-
-const openReqInNewTab = (reqId) => {
-    if (!reqId) return
-    const routeData = router.resolve({
-        name: 'RequirementDetail',
-        params: { id: reqId }
-    })
-    window.open(routeData.href, '_blank')
 }
 
 const fetchReqDetail = async (reqId) => {

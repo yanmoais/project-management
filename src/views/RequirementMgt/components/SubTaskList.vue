@@ -491,7 +491,7 @@
 
 <script setup>
 import { ref, reactive, onMounted, watch, nextTick, computed } from 'vue'
-import { Plus, Warning, Delete, Rank } from '@element-plus/icons-vue'
+import { Plus, Delete, Rank } from '@element-plus/icons-vue'
 import Sortable from 'sortablejs'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { checkPermission } from '@/utils/permission'
@@ -500,8 +500,6 @@ import { getTaskList, createTask, deleteTask, updateTask, updateTaskSort } from 
 import { useUserList } from '@/composables/useUserList'
 import { useTransferConfirm } from '@/composables/useTransferConfirm'
 import { 
-  REQUIREMENT_STATUS_MAP,
-  REQUIREMENT_STATUS_TYPE_MAP,
   SUB_TASK_STATUS_MAP,
   SUB_TASK_STATUS_TYPE_MAP,
   PRIORITY_MAP
@@ -608,7 +606,7 @@ const saveEdit = async (row, field) => {
     } else {
       ElMessage.error(res.msg || '更新失败')
     }
-  } catch (error) {
+  } catch {
     ElMessage.error('更新失败')
   }
 }
@@ -638,7 +636,7 @@ const handleAssigneeChange = async (row, val) => {
     } else {
       ElMessage.error(res.msg || '转交失败')
     }
-  } catch (error) {
+  } catch {
     ElMessage.error('转交失败')
   }
 }
@@ -659,7 +657,7 @@ const handlePriorityChange = async (row, val) => {
     } else {
       ElMessage.error(res.msg || '更新失败')
     }
-  } catch (error) {
+  } catch {
     ElMessage.error('更新失败')
   }
 }
@@ -680,7 +678,7 @@ const handleStatusChange = async (row, val) => {
     } else {
       ElMessage.error(res.msg || '更新失败')
     }
-  } catch (error) {
+  } catch {
     ElMessage.error('更新失败')
   }
 }
@@ -853,7 +851,7 @@ const handleDelete = (row) => {
                 ElMessage.success('删除成功')
                 fetchTasks()
             }
-        } catch (error) {
+        } catch {
             ElMessage.error('删除失败')
         }
     })

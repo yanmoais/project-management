@@ -661,9 +661,9 @@ import { ref, onMounted, computed, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import dayjs from 'dayjs'
 import { 
-  Menu, Box, Reading, Monitor, CircleClose, Star, Clock, Briefcase, 
+  Menu, Box, Reading, Monitor, Briefcase, 
   CirclePlus, Filter, Download, Plus, More, List, Grid, Setting, 
-  Edit, View, Delete, Warning, Lock, Connection, Search, Refresh, User
+  Edit, View, Delete, Lock, Connection, Search, Refresh, User
 } from '@element-plus/icons-vue'
 import { useQualityMgtViewStore } from '@/store/QualityMgt/QualityMgtView'
 import { useUserList } from '@/composables/useUserList'
@@ -888,7 +888,7 @@ const buildDefectStorageKey = () => {
     const u = JSON.parse(localStorage.getItem('user') || '{}')
     const uid = u?.username || u?.name || 'anonymous'
     return `${base}:${uid}`
-  } catch (e) {
+  } catch {
     return `${base}:anonymous`
   }
 }
@@ -901,7 +901,9 @@ const loadDefectFields = () => {
       const arr = JSON.parse(saved)
       activeDefectFields.value = Array.isArray(arr) ? arr : defaultDefectFields
       return
-    } catch (e) {}
+    } catch {
+      // 忽略
+    }
   }
   activeDefectFields.value = defaultDefectFields
 }
@@ -1007,7 +1009,7 @@ const handleDelete = (row) => {
       } else {
         Message.error(res.msg || '删除失败')
       }
-    } catch (error) {
+    } catch {
       Message.error('删除失败')
     }
   })

@@ -579,7 +579,7 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox, genFileId } from 'element-plus'
-import { Plus, Delete, Search, Refresh, Menu, Monitor, Reading } from '@element-plus/icons-vue'
+import { Plus, Search, Refresh, Menu, Monitor, Reading } from '@element-plus/icons-vue'
 import { 
   getProjects, 
   createProject, 
@@ -764,7 +764,7 @@ const getAddresses = (addrStr) => {
   try {
     if (addrStr.startsWith('[')) return JSON.parse(addrStr)
     return addrStr.split(',')
-  } catch (e) {
+  } catch {
     return [addrStr]
   }
 }
@@ -826,7 +826,7 @@ const handleHistory = async (row) => {
       historyTotal.value = res.data.length
       updateHistoryLogs()
     }
-  } catch (e) {
+  } catch {
     ElMessage.error('获取历史记录失败')
   } finally {
     historyLoading.value = false
@@ -914,7 +914,7 @@ const submitForm = async () => {
       }
 
       try {
-        let projectId = form.id
+        let _projectId = form.id
         if (pendingFile.value) {
            const formData = new FormData()
            formData.append('file', pendingFile.value.raw)

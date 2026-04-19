@@ -216,7 +216,7 @@ import { ElMessage } from 'element-plus'
 import { Folder, Briefcase, Monitor, Platform, Connection, CollectionTag, InfoFilled } from '@element-plus/icons-vue'
 import { getLevelType } from '@/utils/stepConstants'
 
-const props = defineProps({
+defineProps({
   visible: {
     type: Boolean,
     default: false
@@ -293,7 +293,7 @@ const fetchImportProjects = async () => {
       const list = res.data.data.list
       buildImportTree(list)
     }
-  } catch (e) {
+  } catch {
     ElMessage.error('获取项目列表失败')
   } finally {
     importLoading.value = false
@@ -316,7 +316,7 @@ const buildImportTree = (list) => {
          const parsed = JSON.parse(project.product_package_names)
          if (Array.isArray(parsed) && parsed.length > 0) groupName = parsed[0]
          else if (typeof parsed === 'string') groupName = parsed
-       } catch(e) {
+       } catch {
          if (typeof project.product_package_names === 'string') {
             groupName = project.product_package_names.split(',')[0]
          }

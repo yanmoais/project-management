@@ -1,0 +1,474 @@
+{
+  "config": {
+    "configFile": "D:\\project-management-platform\\playwright.config.js",
+    "rootDir": "D:/project-management-platform/e2e",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/project-management-platform/test-results",
+        "repeatEach": 1,
+        "retries": 1,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "D:/project-management-platform/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.59.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "ai-testcase\\01-login-navigate.spec.js",
+      "file": "ai-testcase/01-login-navigate.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "鐧诲綍涓庡鑸?,
+          "file": "ai-testcase/01-login-navigate.spec.js",
+          "line": 10,
+          "column": 6,
+          "specs": [
+            {
+              "title": "鐧诲綍鎴愬姛璺宠浆鍒板伐浣滃彴",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1875,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-04-17T11:40:47.082Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0a17e0e416aa72e08576-05d86597e1fd23b7f28a",
+              "file": "ai-testcase/01-login-navigate.spec.js",
+              "line": 11,
+              "column": 3
+            },
+            {
+              "title": "鍙闂?AI 娴嬭瘯鐢ㄤ緥鐢熸垚椤甸潰",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 13129,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.ai-testcase-view')\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('.ai-testcase-view')\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.ai-testcase-view')\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('.ai-testcase-view')\u001b[22m\n\n    at D:\\project-management-platform\\e2e\\ai-testcase\\01-login-navigate.spec.js:21:59",
+                        "location": {
+                          "file": "D:\\project-management-platform\\e2e\\ai-testcase\\01-login-navigate.spec.js",
+                          "column": 59,
+                          "line": 21
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 19 |\u001b[39m     \u001b[90m/* 椤甸潰鏍硅妭鐐逛笌鏂板缓浼氳瘽鍏ュ彛瀛樺湪 */\u001b[39m\n \u001b[90m 20 |\u001b[39m     \u001b[36mawait\u001b[39m expect(authedPage)\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/\\/ai-testcase\\/generate/\u001b[39m)\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 21 |\u001b[39m     \u001b[36mawait\u001b[39m expect(authedPage\u001b[33m.\u001b[39mlocator(\u001b[32m'.ai-testcase-view'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m10\u001b[39m_000 })\n \u001b[90m    |\u001b[39m                                                           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 22 |\u001b[39m     \u001b[36mawait\u001b[39m expect(authedPage\u001b[33m.\u001b[39mlocator(\u001b[32m'.sidebar-create-btn'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m10\u001b[39m_000 })\n \u001b[90m 23 |\u001b[39m   })\n \u001b[90m 24 |\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\project-management-platform\\e2e\\ai-testcase\\01-login-navigate.spec.js",
+                            "column": 59,
+                            "line": 21
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.ai-testcase-view')\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('.ai-testcase-view')\u001b[22m\n\n\n  19 |     /* 椤甸潰鏍硅妭鐐逛笌鏂板缓浼氳瘽鍏ュ彛瀛樺湪 */\n  20 |     await expect(authedPage).toHaveURL(/\\/ai-testcase\\/generate/)\n> 21 |     await expect(authedPage.locator('.ai-testcase-view')).toBeVisible({ timeout: 10_000 })\n     |                                                           ^\n  22 |     await expect(authedPage.locator('.sidebar-create-btn')).toBeVisible({ timeout: 10_000 })\n  23 |   })\n  24 |\n    at D:\\project-management-platform\\e2e\\ai-testcase\\01-login-navigate.spec.js:21:59"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-04-17T11:40:49.279Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\project-management-platform\\test-results\\ai-testcase-01-login-navigate-鐧诲綍涓庡鑸?鍙闂?AI-娴嬭瘯鐢ㄤ緥鐢熸垚椤甸潰-chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\project-management-platform\\test-results\\ai-testcase-01-login-navigate-鐧诲綍涓庡鑸?鍙闂?AI-娴嬭瘯鐢ㄤ緥鐢熸垚椤甸潰-chromium\\video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\project-management-platform\\test-results\\ai-testcase-01-login-navigate-鐧诲綍涓庡鑸?鍙闂?AI-娴嬭瘯鐢ㄤ緥鐢熸垚椤甸潰-chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\project-management-platform\\test-results\\ai-testcase-01-login-navigate-鐧诲綍涓庡鑸?鍙闂?AI-娴嬭瘯鐢ㄤ緥鐢熸垚椤甸潰-chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\project-management-platform\\e2e\\ai-testcase\\01-login-navigate.spec.js",
+                        "column": 59,
+                        "line": 21
+                      }
+                    },
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 13336,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.ai-testcase-view')\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('.ai-testcase-view')\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.ai-testcase-view')\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('.ai-testcase-view')\u001b[22m\n\n    at D:\\project-management-platform\\e2e\\ai-testcase\\01-login-navigate.spec.js:21:59",
+                        "location": {
+                          "file": "D:\\project-management-platform\\e2e\\ai-testcase\\01-login-navigate.spec.js",
+                          "column": 59,
+                          "line": 21
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 19 |\u001b[39m     \u001b[90m/* 椤甸潰鏍硅妭鐐逛笌鏂板缓浼氳瘽鍏ュ彛瀛樺湪 */\u001b[39m\n \u001b[90m 20 |\u001b[39m     \u001b[36mawait\u001b[39m expect(authedPage)\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/\\/ai-testcase\\/generate/\u001b[39m)\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 21 |\u001b[39m     \u001b[36mawait\u001b[39m expect(authedPage\u001b[33m.\u001b[39mlocator(\u001b[32m'.ai-testcase-view'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m10\u001b[39m_000 })\n \u001b[90m    |\u001b[39m                                                           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 22 |\u001b[39m     \u001b[36mawait\u001b[39m expect(authedPage\u001b[33m.\u001b[39mlocator(\u001b[32m'.sidebar-create-btn'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m10\u001b[39m_000 })\n \u001b[90m 23 |\u001b[39m   })\n \u001b[90m 24 |\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\project-management-platform\\e2e\\ai-testcase\\01-login-navigate.spec.js",
+                            "column": 59,
+                            "line": 21
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.ai-testcase-view')\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for locator('.ai-testcase-view')\u001b[22m\n\n\n  19 |     /* 椤甸潰鏍硅妭鐐逛笌鏂板缓浼氳瘽鍏ュ彛瀛樺湪 */\n  20 |     await expect(authedPage).toHaveURL(/\\/ai-testcase\\/generate/)\n> 21 |     await expect(authedPage.locator('.ai-testcase-view')).toBeVisible({ timeout: 10_000 })\n     |                                                           ^\n  22 |     await expect(authedPage.locator('.sidebar-create-btn')).toBeVisible({ timeout: 10_000 })\n  23 |   })\n  24 |\n    at D:\\project-management-platform\\e2e\\ai-testcase\\01-login-navigate.spec.js:21:59"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-04-17T11:41:03.371Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\project-management-platform\\test-results\\ai-testcase-01-login-navigate-鐧诲綍涓庡鑸?鍙闂?AI-娴嬭瘯鐢ㄤ緥鐢熸垚椤甸潰-chromium-retry1\\test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\project-management-platform\\test-results\\ai-testcase-01-login-navigate-鐧诲綍涓庡鑸?鍙闂?AI-娴嬭瘯鐢ㄤ緥鐢熸垚椤甸潰-chromium-retry1\\video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\project-management-platform\\test-results\\ai-testcase-01-login-navigate-鐧诲綍涓庡鑸?鍙闂?AI-娴嬭瘯鐢ㄤ緥鐢熸垚椤甸潰-chromium-retry1\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\project-management-platform\\test-results\\ai-testcase-01-login-navigate-鐧诲綍涓庡鑸?鍙闂?AI-娴嬭瘯鐢ㄤ緥鐢熸垚椤甸潰-chromium-retry1\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\project-management-platform\\e2e\\ai-testcase\\01-login-navigate.spec.js",
+                        "column": 59,
+                        "line": 21
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "0a17e0e416aa72e08576-d75f4dab2a15d78f5aee",
+              "file": "ai-testcase/01-login-navigate.spec.js",
+              "line": 15,
+              "column": 3
+            },
+            {
+              "title": "鍙闂煡璇嗗簱绠＄悊椤甸潰",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2693,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-04-17T11:41:18.000Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "0a17e0e416aa72e08576-61666a3641651324adbd",
+              "file": "ai-testcase/01-login-navigate.spec.js",
+              "line": 25,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "ai-testcase\\02-session-management.spec.js",
+      "file": "ai-testcase/02-session-management.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "浼氳瘽绠＄悊",
+          "file": "ai-testcase/02-session-management.spec.js",
+          "line": 12,
+          "column": 6,
+          "specs": [
+            {
+              "title": "鏂板缓浼氳瘽鍚庡嚭鐜板湪鍒楄〃涓?,
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 8041,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.sidebar-create-btn')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.sidebar-create-btn')\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.sidebar-create-btn')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.sidebar-create-btn')\u001b[22m\n\n    at D:\\project-management-platform\\e2e\\ai-testcase\\02-session-management.spec.js:21:29",
+                        "location": {
+                          "file": "D:\\project-management-platform\\e2e\\ai-testcase\\02-session-management.spec.js",
+                          "column": 29,
+                          "line": 21
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 19 |\u001b[39m     \u001b[90m/* 鐐瑰嚮渚ц竟鏍忔柊寤轰細璇濇寜閽?*/\u001b[39m\n \u001b[90m 20 |\u001b[39m     \u001b[36mconst\u001b[39m createBtn \u001b[33m=\u001b[39m authedPage\u001b[33m.\u001b[39mlocator(\u001b[32m'.sidebar-create-btn'\u001b[39m)\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 21 |\u001b[39m     \u001b[36mawait\u001b[39m expect(createBtn)\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5\u001b[39m_000 })\n \u001b[90m    |\u001b[39m                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 22 |\u001b[39m     \u001b[36mawait\u001b[39m createBtn\u001b[33m.\u001b[39mclick()\n \u001b[90m 23 |\u001b[39m\n \u001b[90m 24 |\u001b[39m     \u001b[90m/* 楠岃瘉褰撳墠浼氳瘽鍜屽巻鍙插垪琛ㄥ凡鍒锋柊 */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\project-management-platform\\e2e\\ai-testcase\\02-session-management.spec.js",
+                            "column": 29,
+                            "line": 21
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.sidebar-create-btn')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.sidebar-create-btn')\u001b[22m\n\n\n  19 |     /* 鐐瑰嚮渚ц竟鏍忔柊寤轰細璇濇寜閽?*/\n  20 |     const createBtn = authedPage.locator('.sidebar-create-btn')\n> 21 |     await expect(createBtn).toBeVisible({ timeout: 5_000 })\n     |                             ^\n  22 |     await createBtn.click()\n  23 |\n  24 |     /* 楠岃瘉褰撳墠浼氳瘽鍜屽巻鍙插垪琛ㄥ凡鍒锋柊 */\n    at D:\\project-management-platform\\e2e\\ai-testcase\\02-session-management.spec.js:21:29"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-04-17T11:41:21.004Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\project-management-platform\\test-results\\ai-testcase-02-session-management-浼氳瘽绠＄悊-鏂板缓浼氳瘽鍚庡嚭鐜板湪鍒楄〃涓?chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\project-management-platform\\test-results\\ai-testcase-02-session-management-浼氳瘽绠＄悊-鏂板缓浼氳瘽鍚庡嚭鐜板湪鍒楄〃涓?chromium\\video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\project-management-platform\\test-results\\ai-testcase-02-session-management-浼氳瘽绠＄悊-鏂板缓浼氳瘽鍚庡嚭鐜板湪鍒楄〃涓?chromium\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\project-management-platform\\test-results\\ai-testcase-02-session-management-浼氳瘽绠＄悊-鏂板缓浼氳瘽鍚庡嚭鐜板湪鍒楄〃涓?chromium\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\project-management-platform\\e2e\\ai-testcase\\02-session-management.spec.js",
+                        "column": 29,
+                        "line": 21
+                      }
+                    },
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 8030,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.sidebar-create-btn')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.sidebar-create-btn')\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.sidebar-create-btn')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.sidebar-create-btn')\u001b[22m\n\n    at D:\\project-management-platform\\e2e\\ai-testcase\\02-session-management.spec.js:21:29",
+                        "location": {
+                          "file": "D:\\project-management-platform\\e2e\\ai-testcase\\02-session-management.spec.js",
+                          "column": 29,
+                          "line": 21
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 19 |\u001b[39m     \u001b[90m/* 鐐瑰嚮渚ц竟鏍忔柊寤轰細璇濇寜閽?*/\u001b[39m\n \u001b[90m 20 |\u001b[39m     \u001b[36mconst\u001b[39m createBtn \u001b[33m=\u001b[39m authedPage\u001b[33m.\u001b[39mlocator(\u001b[32m'.sidebar-create-btn'\u001b[39m)\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 21 |\u001b[39m     \u001b[36mawait\u001b[39m expect(createBtn)\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5\u001b[39m_000 })\n \u001b[90m    |\u001b[39m                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 22 |\u001b[39m     \u001b[36mawait\u001b[39m createBtn\u001b[33m.\u001b[39mclick()\n \u001b[90m 23 |\u001b[39m\n \u001b[90m 24 |\u001b[39m     \u001b[90m/* 楠岃瘉褰撳墠浼氳瘽鍜屽巻鍙插垪琛ㄥ凡鍒锋柊 */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "D:\\project-management-platform\\e2e\\ai-testcase\\02-session-management.spec.js",
+                            "column": 29,
+                            "line": 21
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.sidebar-create-btn')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('.sidebar-create-btn')\u001b[22m\n\n\n  19 |     /* 鐐瑰嚮渚ц竟鏍忔柊寤轰細璇濇寜閽?*/\n  20 |     const createBtn = authedPage.locator('.sidebar-create-btn')\n> 21 |     await expect(createBtn).toBeVisible({ timeout: 5_000 })\n     |                             ^\n  22 |     await createBtn.click()\n  23 |\n  24 |     /* 楠岃瘉褰撳墠浼氳瘽鍜屽巻鍙插垪琛ㄥ凡鍒锋柊 */\n    at D:\\project-management-platform\\e2e\\ai-testcase\\02-session-management.spec.js:21:29"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 1,
+                      "startTime": "2026-04-17T11:41:29.981Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "D:\\project-management-platform\\test-results\\ai-testcase-02-session-management-浼氳瘽绠＄悊-鏂板缓浼氳瘽鍚庡嚭鐜板湪鍒楄〃涓?chromium-retry1\\test-failed-1.png"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "D:\\project-management-platform\\test-results\\ai-testcase-02-session-management-浼氳瘽绠＄悊-鏂板缓浼氳瘽鍚庡嚭鐜板湪鍒楄〃涓?chromium-retry1\\video.webm"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "D:\\project-management-platform\\test-results\\ai-testcase-02-session-management-浼氳瘽绠＄悊-鏂板缓浼氳瘽鍚庡嚭鐜板湪鍒楄〃涓?chromium-retry1\\error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "D:\\project-management-platform\\test-results\\ai-testcase-02-session-management-浼氳瘽绠＄悊-鏂板缓浼氳瘽鍚庡嚭鐜板湪鍒楄〃涓?chromium-retry1\\trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "D:\\project-management-platform\\e2e\\ai-testcase\\02-session-management.spec.js",
+                        "column": 29,
+                        "line": 21
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "841f37b90a425289f1a4-bf56564e9d2505f8aeff",
+              "file": "ai-testcase/02-session-management.spec.js",
+              "line": 18,
+              "column": 3
+            },
+            {
+              "title": "鍒锋柊椤甸潰鍚庢仮澶嶅綋鍓嶄細璇?,
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2843,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-04-17T11:41:39.326Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "841f37b90a425289f1a4-69f587ec7879688d7480",
+              "file": "ai-testcase/02-session-management.spec.js",
+              "line": 29,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-04-17T11:40:46.337Z",
+    "duration": 56289.780999999995,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

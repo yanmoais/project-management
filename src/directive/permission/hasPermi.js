@@ -5,7 +5,7 @@
 import { useUserStore } from '@/store/Auth/user'
 
 export default {
-  mounted(el, binding, vnode) {
+  mounted(el, binding, _vnode) {
     const { value } = binding
     const all_permission = "*:*:*";
     const userStore = useUserStore()

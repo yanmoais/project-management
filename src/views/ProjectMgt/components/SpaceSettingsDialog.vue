@@ -553,27 +553,9 @@ import {
 import { getUserList } from '@/api/SystemManager/UserView'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { handleTree } from '@/utils/tree'
-import { OfficeBuilding, Connection, UserFilled, User, Plus, Delete, Setting, Edit, Loading } from '@element-plus/icons-vue'
+import { OfficeBuilding, User, Plus, Delete, Setting, Edit, Loading } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
 import { getWorkflowList, deleteWorkflow, getWorkflowFullData } from '@/api/WorkflowMgt/workflowApi'
-
-/**
- * 根据层级数字动态返回图标组件名称和图标样式类
- * Args:
- *   level - 层级数字（从 1 开始，由 markTreeLevel 赋值）
- * Returns:
- *   { icon: 组件名字符串, iconClass: 样式类字符串 }
- */
-function getLevelConfig(level) {
-  const configs = [
-    { icon: 'OfficeBuilding', iconClass: 'level-1' },
-    { icon: 'Connection',     iconClass: 'level-2' },
-    { icon: 'UserFilled',     iconClass: 'level-3' },
-  ]
-  if (!level || level <= 0) return configs[0]
-  const idx = Math.min(level - 1, configs.length - 1)
-  return configs[idx]
-}
 
 import WorkflowConfigDialog from '@/views/WorkflowMgt/components/WorkflowConfigDialog.vue'
 import { VueFlow } from '@vue-flow/core'
@@ -1023,13 +1005,6 @@ const handleMiniFlowReady = (instance) => {
       console.warn('MiniFlow fitView 失败:', err)
     }
   }, 200)
-}
-
-const handleReconfigWorkflow = (workflow) => {
-  // 目前可直接调起新建（或扩展为加载已有工作流的逻辑）
-  if (workflowConfigRef.value) {
-    workflowConfigRef.value.open() // 这里如果需要加载已有，可以在组件中增加对应方法
-  }
 }
 
 const onWorkflowConfigSuccess = () => {

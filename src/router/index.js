@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory, RouterView } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 import { useUserStore } from '@/store/Auth/user'
 import { usePermissionStore } from '@/store/permission'
 import { ElMessage } from 'element-plus'
@@ -352,7 +352,7 @@ router.beforeEach(async (to, from, next) => {
             }
             // 获取用户信息后，生成路由权限
             await permissionStore.generateRoutes()
-        } catch (error) {
+        } catch {
             // 获取用户信息失败（可能是token过期），清除token并跳转登录页
             await userStore.logout()
             next('/login')

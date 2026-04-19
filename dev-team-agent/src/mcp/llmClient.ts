@@ -1,28 +1,36 @@
 import type {
   ExtendedRoleDefinition,
   ResolvedProviderConnection,
+  RoleRoutingMode,
   RuntimePayload,
 } from '../config/types.js';
 import { ModelRouter } from '../providers/modelRouter.js';
 import { ProviderManager } from '../providers/providerManager.js';
 
 /**
- * 角色执行结果。
+ * 角色执行目标定义。
  */
-export interface RoleExecutionResult {
+export interface RoleExecutionResolvedPayload {
   role: ExtendedRoleDefinition;
   provider: ResolvedProviderConnection;
   modelId: string;
+  routingMode: RoleRoutingMode;
+  executionPoolId?: string;
+  executionPoolName?: string;
+  routeReason: string;
+}
+
+/**
+ * 角色执行结果。
+ */
+export interface RoleExecutionResult extends RoleExecutionResolvedPayload {
   content: string;
 }
 
 /**
  * 角色执行请求遥测定义。
  */
-export interface RoleExecutionRequestPayload {
-  role: ExtendedRoleDefinition;
-  provider: ResolvedProviderConnection;
-  modelId: string;
+export interface RoleExecutionRequestPayload extends RoleExecutionResolvedPayload {
   systemPrompt: string;
   userPrompt: string;
   supportsStreaming: boolean;
@@ -47,6 +55,19 @@ interface RoleExecutionTarget {
   role: ExtendedRoleDefinition;
   provider: ResolvedProviderConnection;
   modelId: string;
+  routingMode: RoleRoutingMode;
+  executionPoolId?: string;
+  executionPoolName?: string;
+  routeReason: string;
+}
+
+/**
+ * 角色执行失败轨迹。
+ */
+interface RoleExecutionFailureRecord {
+  attemptNumber: number;
+  targetLabel: string;
+  message: string;
 }
 
 /**
@@ -104,40 +125,129 @@ export class RuntimeLlmClient {
     contextBlocks: string[] = [],
     hooks?: RoleExecutionHooks,
   ): Promise<RoleExecutionResult> {
-    const target = this.resolveExecutionTarget(roleId);
-    const { role, provider, modelId } = target;
-
+    const role = this.requireRole(roleId);
     const userPrompt = this.buildUserPrompt(task, contextBlocks);
-    const supportsStreaming = this.supportsStreaming(provider, modelId);
+    return this.executeRoleWithRetry(role, userPrompt, hooks);
+  }
 
-    await hooks?.onRequest?.({
-      role,
-      provider,
-      modelId,
-      systemPrompt: role.promptTemplate,
-      userPrompt,
-      supportsStreaming,
-    });
+  /**
+   * 以重试和重路由策略执行角色。
+   *
+   * Args:
+   * role: 角色定义。
+   * userPrompt: 用户提示词。
+   * hooks: 可选过程钩子。
+   *
+   * Returns:
+   * 返回角色执行结果。
+   */
+  private async executeRoleWithRetry(
+    role: ExtendedRoleDefinition,
+    userPrompt: string,
+    hooks?: RoleExecutionHooks,
+  ): Promise<RoleExecutionResult> {
+    const maxAttempts = this.maxRetries + 1;
+    const reroutable = this.isReroutableRole(role);
+    const excludedConnectionIds = new Set<string>();
+    const visitedTargets = new Set<string>();
+    const failures: RoleExecutionFailureRecord[] = [];
 
-    const content = await this.callWithRetry(async () =>
-      provider.vendorType === 'anthropic'
-        ? this.callAnthropic(provider, role, modelId, userPrompt, supportsStreaming, hooks)
-        : this.callOpenAiCompatible(
-            provider,
-            role,
-            modelId,
-            userPrompt,
-            supportsStreaming,
-            hooks,
-          ),
+    for (let attemptNumber = 1; attemptNumber <= maxAttempts; attemptNumber += 1) {
+      let target: RoleExecutionTarget;
+      try {
+        target = this.resolveExecutionTarget(
+          role,
+          reroutable ? Array.from(excludedConnectionIds) : [],
+        );
+      } catch (error) {
+        throw this.buildFinalExecutionError(
+          this.normalizeError(error),
+          failures,
+        );
+      }
+
+      const targetFingerprint = this.buildTargetFingerprint(target);
+      if (reroutable && visitedTargets.has(targetFingerprint)) {
+        failures.push({
+          attemptNumber,
+          targetLabel: this.describeExecutionTarget(target),
+          message: '路由重复命中既有执行目标，没有新的可切换连接。',
+        });
+        throw this.buildFinalExecutionError(
+          new Error('自动重路由未找到新的执行目标。'),
+          failures,
+        );
+      }
+      visitedTargets.add(targetFingerprint);
+
+      const supportsStreaming = this.supportsStreaming(target.provider, target.modelId);
+      const routeReason = this.buildAttemptRouteReason(
+        target.routeReason,
+        attemptNumber,
+        failures,
+      );
+      let emittedDelta = false;
+      const attemptHooks = this.wrapDeltaHooks(hooks, () => {
+        emittedDelta = true;
+      });
+
+      await hooks?.onRequest?.({
+        role: target.role,
+        provider: target.provider,
+        modelId: target.modelId,
+        routingMode: target.routingMode,
+        executionPoolId: target.executionPoolId,
+        executionPoolName: target.executionPoolName,
+        routeReason,
+        systemPrompt: target.role.promptTemplate,
+        userPrompt,
+        supportsStreaming,
+      });
+
+      try {
+        const content = await this.invokeResolvedTarget(
+          target,
+          userPrompt,
+          supportsStreaming,
+          attemptHooks,
+        );
+        return {
+          role: target.role,
+          provider: target.provider,
+          modelId: target.modelId,
+          routingMode: target.routingMode,
+          executionPoolId: target.executionPoolId,
+          executionPoolName: target.executionPoolName,
+          routeReason,
+          content,
+        };
+      } catch (error) {
+        const normalized = this.normalizeError(error);
+        failures.push({
+          attemptNumber,
+          targetLabel: this.describeExecutionTarget(target),
+          message: normalized.message,
+        });
+
+        if (emittedDelta) {
+          throw this.buildStreamInterruptedError(normalized, failures);
+        }
+
+        if (!this.shouldRetry(normalized) || attemptNumber >= maxAttempts) {
+          throw this.buildFinalExecutionError(normalized, failures);
+        }
+
+        if (reroutable) {
+          excludedConnectionIds.add(target.provider.id);
+        }
+        await this.delay(attemptNumber * 800);
+      }
+    }
+
+    throw this.buildFinalExecutionError(
+      new Error('模型调用失败。'),
+      failures,
     );
-
-    return {
-      role,
-      provider,
-      modelId,
-      content,
-    };
   }
 
   /**
@@ -149,13 +259,16 @@ export class RuntimeLlmClient {
    * Returns:
    * 返回角色、连接和实际模型。
    */
-  private resolveExecutionTarget(roleId: string): RoleExecutionTarget {
-    const role = this.payload.roles.find((item) => item.id === roleId);
-    if (!role) {
-      throw new Error(`未找到角色 ${roleId}。`);
-    }
-
-    const selection = this.modelRouter.routeForRole(role);
+  private resolveExecutionTarget(
+    role: ExtendedRoleDefinition,
+    excludedConnectionIds: string[] = [],
+  ): RoleExecutionTarget {
+    const selection = this.modelRouter.routeForRole(
+      role,
+      excludedConnectionIds.length > 0
+        ? { excludedConnectionIds }
+        : undefined,
+    );
     const provider = this.payload.providers.find(
       (item) => item.id === selection.connection.id,
     );
@@ -176,7 +289,29 @@ export class RuntimeLlmClient {
       role,
       provider,
       modelId,
+      routingMode: selection.routingMode ?? (role.routingMode ?? 'fixed'),
+      executionPoolId: selection.executionPoolId,
+      executionPoolName: selection.executionPoolName,
+      routeReason: selection.reason,
     };
+  }
+
+  /**
+   * 要求角色存在。
+   *
+   * Args:
+   * roleId: 角色标识。
+   *
+   * Returns:
+   * 返回角色定义。
+   */
+  private requireRole(roleId: string): ExtendedRoleDefinition {
+    const role = this.payload.roles.find((item) => item.id === roleId);
+    if (!role) {
+      throw new Error(`未找到角色 ${roleId}。`);
+    }
+
+    return role;
   }
 
   /**
@@ -213,26 +348,29 @@ export class RuntimeLlmClient {
    * Returns:
    * 返回模型文本输出。
    */
-  private async callWithRetry(action: () => Promise<string>): Promise<string> {
-    let lastError: Error | undefined;
-
-    for (let attempt = 0; attempt <= this.maxRetries; attempt += 1) {
-      try {
-        return await action();
-      } catch (error) {
-        const normalized =
-          error instanceof Error ? error : new Error(String(error));
-        lastError = normalized;
-
-        if (!this.shouldRetry(normalized) || attempt === this.maxRetries) {
-          break;
-        }
-
-        await this.delay((attempt + 1) * 800);
-      }
-    }
-
-    throw lastError ?? new Error('模型调用失败。');
+  private async invokeResolvedTarget(
+    target: RoleExecutionTarget,
+    userPrompt: string,
+    supportsStreaming: boolean,
+    hooks?: RoleExecutionHooks,
+  ): Promise<string> {
+    return target.provider.vendorType === 'anthropic'
+      ? this.callAnthropic(
+          target.provider,
+          target.role,
+          target.modelId,
+          userPrompt,
+          supportsStreaming,
+          hooks,
+        )
+      : this.callOpenAiCompatible(
+          target.provider,
+          target.role,
+          target.modelId,
+          userPrompt,
+          supportsStreaming,
+          hooks,
+        );
   }
 
   /**
@@ -247,14 +385,207 @@ export class RuntimeLlmClient {
   private shouldRetry(error: Error): boolean {
     const message = error.message;
     return (
+      message.includes('[408]') ||
       message.includes('[429]') ||
       message.includes('[500]') ||
       message.includes('[502]') ||
       message.includes('[503]') ||
       message.includes('[504]') ||
+      message.includes('timeout') ||
+      message.includes('ETIMEDOUT') ||
+      message.includes('ECONNRESET') ||
+      message.includes('socket hang up') ||
+      message.includes('terminated') ||
       message.includes('fetch failed') ||
+      message.includes('network error') ||
       message.includes('network')
     );
+  }
+
+  /**
+   * 判断当前角色是否允许在失败后重新路由。
+   *
+   * Args:
+   * role: 角色定义。
+   *
+   * Returns:
+   * 若允许重路由则返回 true。
+   */
+  private isReroutableRole(role: ExtendedRoleDefinition): boolean {
+    return !(
+      (role.routingMode ?? 'fixed') === 'fixed'
+      && Boolean(role.providerConnectionId?.trim())
+      && Boolean(role.modelId?.trim())
+    );
+  }
+
+  /**
+   * 包装增量钩子，用于标记当前尝试是否已经产生输出。
+   *
+   * Args:
+   * hooks: 原始执行钩子。
+   * onDeltaEmitted: 增量输出后的回调。
+   *
+   * Returns:
+   * 返回包装后的执行钩子。
+   */
+  private wrapDeltaHooks(
+    hooks: RoleExecutionHooks | undefined,
+    onDeltaEmitted: () => void,
+  ): RoleExecutionHooks | undefined {
+    if (!hooks?.onDelta) {
+      return hooks;
+    }
+
+    return {
+      onRequest: hooks.onRequest,
+      onDelta: async (payload) => {
+        onDeltaEmitted();
+        await hooks.onDelta?.(payload);
+      },
+    };
+  }
+
+  /**
+   * 构造当前尝试的路由说明。
+   *
+   * Args:
+   * baseReason: 基础路由原因。
+   * attemptNumber: 当前尝试次数。
+   * failures: 已发生的失败记录。
+   *
+   * Returns:
+   * 返回追加尝试上下文后的路由原因。
+   */
+  private buildAttemptRouteReason(
+    baseReason: string,
+    attemptNumber: number,
+    failures: RoleExecutionFailureRecord[],
+  ): string {
+    if (attemptNumber === 1 || failures.length === 0) {
+      return baseReason;
+    }
+
+    const previousFailure = failures[failures.length - 1];
+    return (
+      `第 ${attemptNumber} 次尝试。` +
+      `上一次失败：${previousFailure.targetLabel}，原因：${this.summarizeErrorMessage(previousFailure.message)}。` +
+      baseReason
+    );
+  }
+
+  /**
+   * 构造最终失败错误。
+   *
+   * Args:
+   * error: 当前错误。
+   * failures: 已发生的失败记录。
+   *
+   * Returns:
+   * 返回带完整失败轨迹的错误对象。
+   */
+  private buildFinalExecutionError(
+    error: Error,
+    failures: RoleExecutionFailureRecord[],
+  ): Error {
+    if (failures.length === 0) {
+      return error;
+    }
+
+    const trace = failures
+      .map(
+        (item) =>
+          `第 ${item.attemptNumber} 次：${item.targetLabel}` +
+          `（${this.summarizeErrorMessage(item.message)}）`,
+      )
+      .join('；');
+
+    return new Error(
+      `${this.summarizeErrorMessage(error.message)} 已尝试 ${failures.length} 次：${trace}`,
+    );
+  }
+
+  /**
+   * 构造流式输出中断后的错误。
+   *
+   * Args:
+   * error: 当前错误。
+   * failures: 已发生的失败记录。
+   *
+   * Returns:
+   * 返回中断错误。
+   */
+  private buildStreamInterruptedError(
+    error: Error,
+    failures: RoleExecutionFailureRecord[],
+  ): Error {
+    return this.buildFinalExecutionError(
+      new Error(
+        `${this.summarizeErrorMessage(error.message)} 当前尝试已产生流式输出，为避免重复内容，已停止自动切换。`,
+      ),
+      failures,
+    );
+  }
+
+  /**
+   * 归一化错误对象。
+   *
+   * Args:
+   * error: 原始错误。
+   *
+   * Returns:
+   * 返回标准 Error 对象。
+   */
+  private normalizeError(error: unknown): Error {
+    return error instanceof Error ? error : new Error(String(error));
+  }
+
+  /**
+   * 生成执行目标指纹。
+   *
+   * Args:
+   * target: 执行目标。
+   *
+   * Returns:
+   * 返回可用于去重的目标指纹。
+   */
+  private buildTargetFingerprint(target: RoleExecutionTarget): string {
+    return [
+      target.routingMode,
+      target.executionPoolId ?? '',
+      target.provider.id,
+      target.modelId,
+    ].join('|');
+  }
+
+  /**
+   * 生成人类可读的执行目标标签。
+   *
+   * Args:
+   * target: 执行目标。
+   *
+   * Returns:
+   * 返回执行目标标签。
+   */
+  private describeExecutionTarget(target: RoleExecutionTarget): string {
+    if (target.executionPoolName) {
+      return `${target.executionPoolName} / ${target.provider.name} / ${target.modelId}`;
+    }
+
+    return `${target.provider.name} / ${target.modelId}`;
+  }
+
+  /**
+   * 摘要化错误消息，避免日志过长。
+   *
+   * Args:
+   * message: 原始错误消息。
+   *
+   * Returns:
+   * 返回压缩后的错误摘要。
+   */
+  private summarizeErrorMessage(message: string): string {
+    return message.replace(/\s+/g, ' ').trim();
   }
 
   /**

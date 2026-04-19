@@ -14,6 +14,7 @@ import type {
   ExtendedRoleDefinition,
   ModelRouteRule,
   ProviderConnection,
+  RoleCapabilityTags,
   RuntimePayload,
   WorkflowDefinition,
 } from './types.js';
@@ -265,9 +266,12 @@ export class ConfigManager {
       ? config.providers.map((item) => this.normalizeProvider(item))
       : defaults.providers.map((item) => this.normalizeProvider(item));
     const providerIds = new Set(providers.map((item) => item.id));
+    const defaultRoleMap = new Map(
+      defaults.roles.map((item) => [item.id, item]),
+    );
     const roles = Array.isArray(config.roles)
-      ? config.roles.map((item) => this.normalizeRole(item))
-      : defaults.roles.map((item) => this.normalizeRole(item));
+      ? config.roles.map((item) => this.normalizeRole(item, defaultRoleMap.get(item.id)))
+      : defaults.roles.map((item) => this.normalizeRole(item, item));
     const workflows = Array.isArray(config.workflows)
       ? config.workflows.map((item) => this.normalizeWorkflow(item))
       : defaults.workflows;
@@ -321,14 +325,6 @@ export class ConfigManager {
     }
 
     const normalizedRoles = roles.map((item) => {
-      const presetModelId = this.resolvePresetRoleModelId(item);
-      if (presetModelId) {
-        return {
-          ...item,
-          modelId: presetModelId,
-        };
-      }
-
       if (item.modelId?.trim()) {
         return item;
       }
@@ -397,29 +393,6 @@ export class ConfigManager {
   }
 
   /**
-   * 为内置预设角色迁移固定模型。
-   *
-   * Args:
-   * role: 当前角色配置。
-   *
-   * Returns:
-   * 若命中预设角色迁移规则则返回目标模型标识，否则返回 undefined。
-   */
-  private resolvePresetRoleModelId(
-    role: DevTeamStoredConfig['roles'][number],
-  ): string | undefined {
-    if (role.providerConnectionId !== 'openrouter-main') {
-      return undefined;
-    }
-
-    if (!BUILTIN_ROLE_ID_SET.has(role.id)) {
-      return undefined;
-    }
-
-    return DEFAULT_PRESET_MODEL_ID;
-  }
-
-  /**
    * 归一化扩展角色配置。
    *
    * Args:
@@ -428,7 +401,10 @@ export class ConfigManager {
    * Returns:
    * 返回归一化后的角色配置。
    */
-  private normalizeRole(role: ExtendedRoleDefinition): ExtendedRoleDefinition {
+  private normalizeRole(
+    role: ExtendedRoleDefinition,
+    defaultRole?: ExtendedRoleDefinition,
+  ): ExtendedRoleDefinition {
     const preferredTier = role.preferredModelTier ?? 'standard';
     const shouldUsePool =
       role.routingMode === 'pool'
@@ -443,12 +419,72 @@ export class ConfigManager {
       reviewTargets: Array.isArray(role.reviewTargets)
         ? [...role.reviewTargets]
         : undefined,
+      capabilityTags: this.mergeRoleCapabilityTags(
+        role.capabilityTags,
+        defaultRole?.capabilityTags,
+      ),
       routingMode: shouldUsePool ? 'pool' : 'fixed',
       executionPoolId: shouldUsePool
         ? (role.executionPoolId || this.resolveDefaultExecutionPoolId(preferredTier))
         : undefined,
       preferredModelTier: preferredTier,
     };
+  }
+
+  /**
+   * 合并角色能力标签，保留用户已有配置并补齐新版默认能力。
+   *
+   * Args:
+   * current: 当前配置中的能力标签。
+   * fallback: 默认配置中的能力标签。
+   *
+   * Returns:
+   * 返回合并后的能力标签。
+   */
+  private mergeRoleCapabilityTags(
+    current?: RoleCapabilityTags,
+    fallback?: RoleCapabilityTags,
+  ): RoleCapabilityTags | undefined {
+    if (!current && !fallback) {
+      return undefined;
+    }
+
+    return {
+      lanes: this.mergeRoleTagArray(current?.lanes, fallback?.lanes),
+      functions: this.mergeRoleTagArray(current?.functions, fallback?.functions),
+      expertise: this.mergeRoleTagArray(current?.expertise, fallback?.expertise),
+      outputArtifacts: this.mergeRoleTagArray(
+        current?.outputArtifacts,
+        fallback?.outputArtifacts,
+      ),
+      inputArtifacts: this.mergeRoleTagArray(
+        current?.inputArtifacts,
+        fallback?.inputArtifacts,
+      ),
+    };
+  }
+
+  /**
+   * 合并字符串标签数组并去重。
+   *
+   * Args:
+   * current: 当前标签数组。
+   * fallback: 默认标签数组。
+   *
+   * Returns:
+   * 返回合并后的标签数组。
+   */
+  private mergeRoleTagArray<T extends string>(
+    current?: readonly T[],
+    fallback?: readonly T[],
+  ): T[] {
+    return Array.from(
+      new Set(
+        [...(current ?? []), ...(fallback ?? [])].filter(
+          (item): item is T => typeof item === 'string' && Boolean(item.trim()),
+        ),
+      ),
+    );
   }
 
   /**

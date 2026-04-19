@@ -259,7 +259,7 @@ import CommonPagination from '@/components/CommonPagination.vue';
 import { handleTree } from '@/utils/tree'
 import { 
   Search, Plus, Edit, Delete, Refresh, OfficeBuilding,
-  Monitor, Compass, Cpu, Connection, Aim, Goods, Grid 
+  Monitor, Compass, Cpu, Connection, Aim, Grid 
 } from '@element-plus/icons-vue';
 
 const deptTreeRef = ref(null);
@@ -297,7 +297,7 @@ const state = reactive({
   }
 });
 
-const { loading, ids, single, multiple, total, userList, deptOptions, deptName, queryParams } = toRefs(state);
+const { loading, ids: _ids, single: _single, multiple: _multiple, total, userList, deptOptions, deptName, queryParams } = toRefs(state);
 
 /** 状态修改 */
 function handleStatusChange(row) {
@@ -359,19 +359,6 @@ function handleNodeClick(data) {
 
 function handleQuery() {
   state.queryParams.page = 1;
-  getList();
-}
-
-function resetQuery() {
-  state.queryParams = {
-    page: 1,
-    page_size: 10,
-    username: undefined,
-    mobile: undefined,
-    status: undefined,
-    dept_id: undefined
-  };
-  currentDeptName.value = '';
   getList();
 }
 

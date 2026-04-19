@@ -1,0 +1,57 @@
+{
+  "grouped-list-no-param": {
+    "status_code": 200,
+    "body": {
+      "code": 200,
+      "msg": "查询成功",
+      "data": {
+        "today": [],
+        "yesterday": [],
+        "this_week": [],
+        "earlier": []
+      }
+    }
+  },
+  "grouped-list-project-1": {
+    "status_code": 200,
+    "body": {
+      "code": 200,
+      "msg": "查询成功",
+      "data": {
+        "today": [],
+        "yesterday": [],
+        "this_week": [],
+        "earlier": []
+      }
+    }
+  },
+  "grouped-list-invalid": {
+    "status_code": 400,
+    "body": {
+      "detail": "project_id 必须是整数或空值"
+    }
+  },
+  "models-available": {
+    "status_code": 200,
+    "body": {
+      "code": 200,
+      "msg": "查询成功",
+      "data": [
+        {
+          "model_id": "gpt-5.4-nano",
+          "model_name": "gpt-5.4-nano",
+          "provider": "openai",
+          "is_default": true,
+          "context_window": null,
+          "input_cost": null,
+          "output_cost": null,
+          "provider_id": "openai",
+          "provider_name": "Openai",
+          "is_custom": false,
+          "max_context_length": null,
+          "capabilities": []
+        }
+      ]
+    }
+  }
+}

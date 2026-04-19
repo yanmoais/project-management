@@ -159,7 +159,7 @@ export function buildDefaultRoles(): ExtendedRoleDefinition[] {
       executionPoolId: DEFAULT_EXECUTION_POOL_IDS.premium,
       capabilityTags: {
         lanes: ['planning'],
-        functions: ['analyze', 'design'],
+        functions: ['analyze', 'design', 'document'],
         expertise: ['requirements', 'prd'],
         outputArtifacts: ['requirement-doc'],
         inputArtifacts: [],
@@ -274,7 +274,7 @@ export function buildDefaultRoles(): ExtendedRoleDefinition[] {
       executionPoolId: DEFAULT_EXECUTION_POOL_IDS.premium,
       capabilityTags: {
         lanes: ['review'],
-        functions: ['review', 'critique'],
+        functions: ['review', 'critique', 'security'],
         expertise: ['code-quality', 'security'],
         outputArtifacts: ['review-report'],
         inputArtifacts: ['frontend-code', 'backend-code'],
@@ -366,7 +366,7 @@ export function buildDefaultRoles(): ExtendedRoleDefinition[] {
       executionPoolId: DEFAULT_EXECUTION_POOL_IDS.premium,
       capabilityTags: {
         lanes: ['coordination'],
-        functions: ['verify'],
+        functions: ['verify', 'document'],
         expertise: ['quality', 'delivery'],
         outputArtifacts: ['delivery-summary'],
         inputArtifacts: ['test-report', 'review-report'],

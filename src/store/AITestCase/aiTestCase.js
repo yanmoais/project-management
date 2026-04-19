@@ -3,11 +3,17 @@ import {
   createAISession,
   getSessionList,
   getSessionDetail,
+  getSessionMessages,
   updateAISessionContext,
   getTestPoints,
   confirmTestPoints,
   saveCasesToDB,
-  deleteSession
+  deleteSession,
+  getContextSnapshot,
+  getGroupedSessionList,
+  getAvailableModels,
+  getSessionTokenStats,
+  getUserKnowledgeList
 } from '@/api/AITestCase/aiGeneration'
 
 /**
@@ -57,6 +63,73 @@ function normalizeContextConfig(contextConfig) {
   }
 }
 
+const AI_LAST_SESSION_STORAGE_KEY = 'ai_testcase_last_session'
+
+/**
+ * 获取当前登录用户标识
+ * 返回：
+ *   string: 当前登录用户名
+ */
+function getCurrentAIUserKey() {
+  try {
+    const rawUser = localStorage.getItem('user')
+    if (!rawUser) return ''
+    const parsedUser = JSON.parse(rawUser)
+    return parsedUser?.username || parsedUser?.name || ''
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * 持久化最近一次选中的会话
+ * 参数：
+ *   sessionId (number): 会话ID
+ */
+function persistLastSessionId(sessionId) {
+  if (!sessionId) return
+  const userKey = getCurrentAIUserKey()
+  if (!userKey) return
+  localStorage.setItem(AI_LAST_SESSION_STORAGE_KEY, JSON.stringify({
+    user_key: userKey,
+    session_id: sessionId
+  }))
+}
+
+/**
+ * 读取最近一次选中的会话
+ * 返回：
+ *   number | null: 最近会话ID
+ */
+function getPersistedLastSessionId() {
+  try {
+    const rawValue = localStorage.getItem(AI_LAST_SESSION_STORAGE_KEY)
+    if (!rawValue) return null
+    const parsedValue = JSON.parse(rawValue)
+    if (!parsedValue?.session_id) return null
+    if (parsedValue.user_key !== getCurrentAIUserKey()) return null
+    return Number(parsedValue.session_id) || null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * 清理最近一次选中的会话缓存
+ * 参数：
+ *   sessionId (number | null): 需要清理的会话ID，不传则直接清空
+ */
+function clearPersistedLastSessionId(sessionId = null) {
+  if (!sessionId) {
+    localStorage.removeItem(AI_LAST_SESSION_STORAGE_KEY)
+    return
+  }
+  const persistedSessionId = getPersistedLastSessionId()
+  if (persistedSessionId === Number(sessionId)) {
+    localStorage.removeItem(AI_LAST_SESSION_STORAGE_KEY)
+  }
+}
+
 /**
  * AI 测试用例生成状态管理
  * 功能描述：管理 AI 用例生成平台的全局状态，包括会话、测试点、用例、对话消息等
@@ -67,6 +140,10 @@ export const useAITestCaseStore = defineStore('aiTestCase', {
     currentSessionId: null,
     /** 当前会话对象 */
     currentSession: null,
+    /** LangGraph Thread ID */
+    langgraphThreadId: null,
+    /** 会话上下文快照 */
+    contextSnapshot: null,
     /** 会话列表 */
     sessionList: [],
     /** 当前阶段：init | extracting | reviewing | generating | completed */
@@ -92,7 +169,24 @@ export const useAITestCaseStore = defineStore('aiTestCase', {
     /** 是否正在流式输出 */
     isStreaming: false,
     /** 加载状态 */
-    loading: false
+    loading: false,
+    /** 按日期分组的会话列表 */
+    groupedSessionList: {
+      today: [],
+      yesterday: [],
+      this_week: [],
+      earlier: []
+    },
+    /** 可用模型列表 */
+    availableModels: [],
+    /** 当前选中的模型ID */
+    selectedModelId: '',
+    /** Token 统计数据 */
+    tokenStats: null,
+    /** 用户知识库列表 */
+    userKnowledgeList: [],
+    /** 当前选中的知识库文档ID列表 */
+    selectedKnowledgeIds: []
   }),
 
   getters: {
@@ -140,12 +234,33 @@ export const useAITestCaseStore = defineStore('aiTestCase', {
     resetSession() {
       this.currentSessionId = null
       this.currentSession = null
+      this.langgraphThreadId = null
+      this.contextSnapshot = null
       this.currentPhase = 'init'
       this.testPoints = []
       this.generatedCases = []
       this.contextConfig = normalizeContextConfig({})
       this.messages = []
       this.isStreaming = false
+      clearPersistedLastSessionId()
+    },
+
+    /**
+     * 获取持久化的最近会话ID
+     * 返回：
+     *   number | null: 最近会话ID
+     */
+    getLastSessionId() {
+      return getPersistedLastSessionId()
+    },
+
+    /**
+     * 清理持久化的最近会话ID
+     * 参数：
+     *   sessionId (number | null): 会话ID，可选
+     */
+    clearLastSessionId(sessionId = null) {
+      clearPersistedLastSessionId(sessionId)
     },
 
     /**
@@ -155,6 +270,15 @@ export const useAITestCaseStore = defineStore('aiTestCase', {
      */
     setPhase(phase) {
       this.currentPhase = phase
+    },
+
+    /**
+     * 设置 LangGraph Thread ID
+     * 参数：
+     *   threadId (string): 线程ID
+     */
+    setLanggraphThreadId(threadId) {
+      this.langgraphThreadId = threadId
     },
 
     /**
@@ -187,11 +311,13 @@ export const useAITestCaseStore = defineStore('aiTestCase', {
         const res = await createAISession(data)
         if (res.code === 200) {
           this.currentSessionId = res.data.session_id
+          persistLastSessionId(res.data.session_id)
+          this.langgraphThreadId = res.data.langgraph_thread_id || null
           this.currentSession = {
             ...res.data,
             context_config: normalizeContextConfig(res.data.context_config || data.context_config || {})
           }
-          this.currentPhase = 'init'
+          this.currentPhase = res.data.current_phase || 'init'
           this.contextConfig = normalizeContextConfig(res.data.context_config || data.context_config || {})
           this.messages = []
           this.testPoints = []
@@ -240,34 +366,52 @@ export const useAITestCaseStore = defineStore('aiTestCase', {
       try {
         const res = await getSessionDetail(sessionId)
         if (res.code === 200) {
+          this.currentSessionId = sessionId
+          persistLastSessionId(sessionId)
+          this.langgraphThreadId = res.data.langgraph_thread_id || null
           this.currentSession = {
             ...res.data,
             context_config: normalizeContextConfig(res.data.context_config || {})
           }
-          this.currentSessionId = sessionId
           this.contextConfig = normalizeContextConfig(res.data.context_config || {})
-          /* 根据会话状态恢复阶段 */
+          /* 根据会话状态或 current_phase 恢复阶段 */
           const statusPhaseMap = {
             'init': 'init',
             'extracting': 'extracting',
             'reviewing': 'reviewing',
-            'confirmed': 'generating',
+            'confirmed': 'confirmed',
             'generating': 'generating',
             'completed': 'completed'
           }
-          this.currentPhase = statusPhaseMap[res.data.status] || 'init'
+          this.currentPhase = res.data.current_phase || statusPhaseMap[res.data.status] || 'init'
 
           /* 恢复测试点和用例数据 */
-          if (res.data.test_points_json) {
-            this.testPoints = res.data.test_points_json
-          }
-          if (res.data.generated_cases_json) {
-            this.generatedCases = res.data.generated_cases_json
-          }
+          this.testPoints = res.data.test_points_json || []
+          this.generatedCases = res.data.generated_cases_json || []
         }
         return res
       } finally {
         this.loading = false
+      }
+    },
+
+    /**
+     * 获取会话历史消息
+     * 参数：
+     *   sessionId (number): 会话ID
+     *   params (Object): 分页等查询参数
+     * 返回：消息列表
+     */
+    async fetchSessionMessages(sessionId, params = {}) {
+      try {
+        const res = await getSessionMessages(sessionId, params)
+        if (res.code === 200) {
+          return res.data
+        }
+        return null
+      } catch (error) {
+        console.error('获取历史消息失败:', error)
+        return null
       }
     },
 
@@ -321,7 +465,7 @@ export const useAITestCaseStore = defineStore('aiTestCase', {
       try {
         const res = await getTestPoints(sessionId)
         if (res.code === 200) {
-          this.testPoints = res.data?.test_points || []
+          this.testPoints = res.data || []
         }
         return res
       } catch (error) {
@@ -379,6 +523,7 @@ export const useAITestCaseStore = defineStore('aiTestCase', {
       try {
         const res = await deleteSession(sessionId)
         if (res.code === 200) {
+          clearPersistedLastSessionId(sessionId)
           /* 如果删除的是当前会话，重置状态 */
           if (this.currentSessionId === sessionId) {
             this.resetSession()
@@ -391,6 +536,135 @@ export const useAITestCaseStore = defineStore('aiTestCase', {
         console.error('删除会话失败:', error)
         return Promise.reject(error)
       }
+    },
+
+    /**
+     * 获取上下文快照
+     * 参数：
+     *   sessionId (number): 会话ID
+     * 返回：快照结果
+     */
+    async fetchContextSnapshot(sessionId) {
+      try {
+        const res = await getContextSnapshot(sessionId)
+        if (res.code === 200) {
+          this.contextSnapshot = res.data
+        }
+        return res
+      } catch (error) {
+        console.error('获取上下文快照失败:', error)
+        return Promise.reject(error)
+      }
+    },
+
+    /**
+     * 获取按日期分组的会话列表
+     * 参数：
+     *   params (Object): 查询参数
+     * 返回：分组数据
+     */
+    async fetchGroupedSessionList(params = {}) {
+      try {
+        const cleanParams = {}
+        if (params.project_id) cleanParams.project_id = params.project_id
+        const res = await getGroupedSessionList(cleanParams)
+        if (res.code === 200) {
+          this.groupedSessionList = res.data || {
+            today: [],
+            yesterday: [],
+            this_week: [],
+            earlier: []
+          }
+          /* 同步扁平列表用于兼容 */
+          this.sessionList = [
+            ...(res.data?.today || []),
+            ...(res.data?.yesterday || []),
+            ...(res.data?.this_week || []),
+            ...(res.data?.earlier || [])
+          ]
+        }
+        return res
+      } catch (error) {
+        console.error('获取分组会话列表失败:', error)
+        return Promise.reject(error)
+      }
+    },
+
+    /**
+     * 获取可用模型列表
+     * 返回：模型列表
+     */
+    async fetchAvailableModels() {
+      try {
+        const res = await getAvailableModels()
+        if (res.code === 200) {
+          this.availableModels = res.data || []
+          /* 默认选中 is_default 的模型 */
+          const defaultModel = (res.data || []).find(m => m.is_default)
+          if (defaultModel && !this.selectedModelId) {
+            this.selectedModelId = defaultModel.model_id
+          }
+        }
+        return res
+      } catch (error) {
+        console.error('获取可用模型列表失败:', error)
+        return Promise.reject(error)
+      }
+    },
+
+    /**
+     * 获取会话 Token 统计
+     * 参数：
+     *   sessionId (number): 会话ID
+     * 返回：Token 统计数据
+     */
+    async fetchTokenStats(sessionId) {
+      if (!sessionId) return
+      try {
+        const res = await getSessionTokenStats(sessionId)
+        if (res.code === 200) {
+          this.tokenStats = res.data
+        }
+        return res
+      } catch (error) {
+        console.error('获取Token统计失败:', error)
+        return Promise.reject(error)
+      }
+    },
+
+    /**
+     * 获取用户知识库列表
+     * 返回：知识库列表
+     */
+    async fetchUserKnowledgeList() {
+      try {
+        const res = await getUserKnowledgeList()
+        if (res.code === 200) {
+          this.userKnowledgeList = res.data || []
+        }
+        return res
+      } catch (error) {
+        console.error('获取用户知识库列表失败:', error)
+        return Promise.reject(error)
+      }
+    },
+
+    /**
+     * 设置选中的模型
+     * 参数：
+     *   modelId (string): 模型ID
+     */
+    setSelectedModel(modelId) {
+      this.selectedModelId = modelId
+    },
+
+    /**
+     * 设置选中的知识库ID列表
+     * 参数：
+     *   ids (Array): 知识库文档ID列表
+     */
+    setSelectedKnowledgeIds(ids) {
+      this.selectedKnowledgeIds = ids || []
     }
   }
 })

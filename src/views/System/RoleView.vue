@@ -399,7 +399,7 @@ const rules = {
   role_sort: [{ required: true, message: "角色顺序不能为空", trigger: "blur" }]
 };
 
-const { loading, ids, single, multiple, total, roleList, menuOptions, menuExpand, menuNodeAll, title, visible, queryParams, form, activeStatus, totalRoles, statusCounts } = toRefs(state);
+const { loading, ids: _ids, single: _single, multiple: _multiple, total, roleList, menuOptions, menuExpand, menuNodeAll, title, visible, queryParams, form, activeStatus, totalRoles, statusCounts } = toRefs(state);
 
 function getList() {
   state.loading = true;
@@ -450,17 +450,6 @@ function getStatusName(status) {
 function handleQuery() {
   state.queryParams.page = 1;
   getList();
-}
-
-function resetQuery() {
-  state.queryParams = {
-    page: 1,
-    page_size: 10,
-    role_name: undefined,
-    role_key: undefined,
-    status: undefined
-  };
-  handleQuery();
 }
 
 function handleSelectionChange(selection) {
@@ -551,13 +540,13 @@ function submitForm() {
     if (valid) {
       state.form.menu_ids = getMenuAllCheckedKeys();
       if (state.form.role_id !== undefined) {
-        updateRole(state.form).then(response => {
+        updateRole(state.form).then(_response => {
           ElMessage.success("修改成功");
           state.visible = false;
           getList();
         });
       } else {
-        createRole(state.form).then(response => {
+        createRole(state.form).then(_response => {
           ElMessage.success("新增成功");
           state.visible = false;
           getList();

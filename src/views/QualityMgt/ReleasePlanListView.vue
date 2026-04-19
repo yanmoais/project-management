@@ -1203,7 +1203,7 @@ import DetailDrawer from '@/components/common/DetailDrawer.vue'
 import FieldSettingsDialog from '@/components/common/FieldSettingsDialog.vue'
 import RequirementListTable from '@/components/RequirementListTable.vue'
 import CommonPagination from '@/components/CommonPagination.vue'
-import { getProjectList, getRequirementList, getSubRequirementList } from '@/api/RequirementMgt/RequirementMgtView'
+import { getProjectList } from '@/api/RequirementMgt/RequirementMgtView'
 import RequirementSelect from '@/components/RequirementSelect.vue'
 import { useUserList } from '@/composables/useUserList'
 import { useTransferConfirm } from '@/composables/useTransferConfirm'
@@ -1214,8 +1214,8 @@ import {
   changeReleaseStatus, executeRollback
 } from '@/api/QualityMgt/releaseApi'
 import {
-  Search, Plus, List, VideoPlay, CircleCheck, Download, User, Refresh, CirclePlus, Briefcase,
-  ArrowDown, Star, Link, Edit, Picture, Document, Close, Warning, View, Delete, Grid, Setting, More, Menu, Calendar, RefreshLeft
+  Search, Plus, List, VideoPlay, CircleCheck, Download, Refresh, CirclePlus,
+  ArrowDown, Edit, View, Delete, Grid, Setting, Menu, Calendar, RefreshLeft
 } from '@element-plus/icons-vue'
 import { RELEASE_ENVIRONMENT_MAP, RELEASE_ENVIRONMENT_OPTIONS } from '@/utils/constants'
 import { getDynamicRoleFields } from '@/api/WorkflowMgt/workflowApi'
@@ -1240,7 +1240,6 @@ const route = useRoute()
 // ───── 项目/需求/用户选项数据 ─────
 const projectOptions = ref([])
 const reqOptions = ref([])
-const reqSearchLoading = ref(false)
 
 // ───── 字段设置相关 ─────
 const fieldSettingsVisible = ref(false)
@@ -1329,7 +1328,7 @@ const buildReleaseStorageKey = () => {
     const u = JSON.parse(localStorage.getItem('user') || '{}')
     const uid = u?.username || u?.name || 'anonymous'
     return `${base}:${uid}`
-  } catch (e) {
+  } catch {
     return `${base}:anonymous`
   }
 }
@@ -1342,7 +1341,9 @@ const loadReleaseFields = () => {
       const arr = JSON.parse(saved)
       activeReleaseFields.value = Array.isArray(arr) ? arr : defaultReleaseFields
       return
-    } catch (e) {}
+    } catch {
+      // 忽略
+    }
   }
   activeReleaseFields.value = defaultReleaseFields
 }
@@ -1374,61 +1375,6 @@ const fetchProjects = async () => {
     }
   } catch (error) {
     console.error('获取项目列表失败:', error)
-  }
-}
-
-/**
- * 处理需求选择器展开事件，首次展开时预加载需求列表
- * @param {boolean} visible - 下拉框是否展开
- */
-const handleReqSelectVisibleChange = (visible) => {
-  if (visible && reqOptions.value.length === 0) {
-    searchRequirements('')
-  }
-}
-
-/**
- * 远程搜索需求列表（父需求+子需求合并展示）
- * @param {string} query - 搜索关键字
- */
-const searchRequirements = async (query) => {
-  reqSearchLoading.value = true
-  try {
-    const params = { page_size: 20 }
-    if (query) {
-      params.search_term = query
-    }
-
-    const [reqRes, subReqRes] = await Promise.all([
-      getRequirementList(params),
-      getSubRequirementList(params)
-    ])
-    
-    let options = []
-    
-    if (reqRes.code === 200) {
-      const reqs = reqRes.data.items || []
-      options = options.concat(reqs.map(item => ({
-        value: `req_${item.req_id}`,
-        label: `【需求】${item.req_code || item.req_id} - ${item.title}`,
-        project_id: item.project_id
-      })))
-    }
-    
-    if (subReqRes.code === 200) {
-      const subReqs = Array.isArray(subReqRes.data) ? subReqRes.data : (subReqRes.data.items || [])
-      options = options.concat(subReqs.map(item => ({
-        value: `sub_${item.sub_req_id}`,
-        label: `【子需求】${item.sub_req_code || item.sub_req_id} - ${item.title}`,
-        project_id: item.project_id
-      })))
-    }
-    
-    reqOptions.value = options
-  } catch (e) {
-    console.error('搜索需求失败:', e)
-  } finally {
-    reqSearchLoading.value = false
   }
 }
 
@@ -1899,7 +1845,7 @@ const saveEdit = async (field) => {
       } else {
         ElMessage.error(res?.msg || '转交失败')
       }
-    } catch (error) {
+    } catch {
       ElMessage.error('转交失败')
     } finally {
       cancelEdit()

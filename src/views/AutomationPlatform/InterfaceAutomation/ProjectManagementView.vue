@@ -299,11 +299,11 @@ const handleCreate = () => {
   ElMessage.info('新建功能开发中')
 }
 
-const handleEdit = (row) => {
-  ElMessage.info(`编辑项目: ${row.project_name}`)
+const handleEdit = (_row) => {
+  ElMessage.info(`编辑项目: ${_row.project_name}`)
 }
 
-const handleDelete = (row) => {
+const handleDelete = (_row) => {
   ElMessageBox.confirm('确认删除该项目吗?', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',

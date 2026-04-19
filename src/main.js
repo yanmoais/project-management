@@ -7,6 +7,7 @@ import App from './App.vue'
 import router from './router'
 import directive from './directive/permission'
 import './assets/css/Auth/auth.css'
+import './assets/css/tailwind.css'
 import './assets/font-awesome/css/font-awesome.min.css'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 

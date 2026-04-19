@@ -18,21 +18,26 @@ import type {
   PipelineStatusSnapshot,
   SkillStack,
 } from '../config/types.js';
+import { ConfigManager } from '../config/configManager.js';
 
 /* ---- M0: 供应商管理层 ---- */
 import { ProviderManager } from '../providers/providerManager.js';
 import { ModelRouter } from '../providers/modelRouter.js';
+import { RuntimeLlmClient } from '../mcp/llmClient.js';
 
 /* ---- M1: 角色能力标签 ---- */
 import { RoleMatcher } from '../providers/roleMatcher.js';
 import {
+  DEFAULT_PRESET_MODEL_ID,
   buildDefaultExecutionPools,
   buildDefaultModelRouteRules,
   buildDefaultRoles,
+  createDefaultConfig,
 } from '../templates/defaults.js';
 
 /* ---- M5: 并行执行增强 ---- */
 import { ParallelExecutionEnhancer } from '../orchestration/parallelExecutionEnhancer.js';
+import { DynamicWorkflowBuilder } from '../orchestration/dynamicWorkflowBuilder.js';
 
 /* ---- M4: Hooks ---- */
 import { HooksManager } from '../orchestration/hooksManager.js';
@@ -194,6 +199,8 @@ function verifyM0(): void {
   const poolRoleRoute = router.routeForRole(poolRole);
   assert(poolRoleRoute.connection.id === 'primary', '池路由角色命中高级池首连接');
   assert(poolRoleRoute.modelId === 'gpt-4.1', '池路由角色继承执行池默认模型');
+  assert(poolRoleRoute.routingMode === 'pool', '池路由角色返回执行池模式');
+  assert(poolRoleRoute.executionPoolId === 'pool-premium', '池路由角色返回实际执行池 ID');
 
   const degradedRouter = new ModelRouter(manager);
   degradedRouter.configureExecutionPools([
@@ -211,8 +218,72 @@ function verifyM0(): void {
   const degradedRoute = degradedRouter.routeByTier('premium');
   assert(degradedRoute.connection.id === 'primary', '高级池不可用时回退到标准池');
   assert(degradedRoute.modelId === 'gpt-4o', '高级池回退后模型正确');
+  assert(degradedRoute.executionPoolId === 'pool-standard', '高级池回退后返回实际命中的标准池');
+  assert(degradedRoute.reason.includes('已回退'), '高级池回退原因已写入路由说明');
 
   console.log('  M0 验证完成');
+}
+
+function verifyConfigModelPersistence(): void {
+  console.log('\n💾 配置中心模型保存回归');
+
+  const fakeContext = {
+    globalStorageUri: {
+      fsPath: 'D:/project-management-platform/dev-team-agent/.tmp-e2e-config',
+    },
+    secrets: {
+      async get(): Promise<string | undefined> {
+        return undefined;
+      },
+      async store(): Promise<void> {
+        return undefined;
+      },
+      async delete(): Promise<void> {
+        return undefined;
+      },
+    },
+  } as any;
+
+  const configManager = new ConfigManager(fakeContext);
+  const normalizeConfig = (configManager as any).normalizeConfig.bind(configManager) as (
+    config: ReturnType<typeof createDefaultConfig>,
+  ) => ReturnType<typeof createDefaultConfig>;
+
+  const customModelConfig = createDefaultConfig();
+  const customRole = customModelConfig.roles.find(
+    (item) => item.id === 'requirements-designer',
+  );
+  assert(customRole !== undefined, '默认内置角色存在');
+
+  if (customRole) {
+    customRole.modelId = 'custom/openrouter-model';
+    const normalized = normalizeConfig(customModelConfig);
+    const normalizedRole = normalized.roles.find(
+      (item) => item.id === customRole.id,
+    );
+    assert(
+      normalizedRole?.modelId === 'custom/openrouter-model',
+      '内置角色手工切换后的模型不会在保存时被预设值覆盖',
+    );
+  }
+
+  const fallbackConfig = createDefaultConfig();
+  const fallbackRole = fallbackConfig.roles.find(
+    (item) => item.id === 'requirements-designer',
+  );
+  assert(fallbackRole !== undefined, '默认内置角色可用于回填测试');
+
+  if (fallbackRole) {
+    fallbackRole.modelId = '';
+    const normalized = normalizeConfig(fallbackConfig);
+    const normalizedRole = normalized.roles.find(
+      (item) => item.id === fallbackRole.id,
+    );
+    assert(
+      normalizedRole?.modelId === DEFAULT_PRESET_MODEL_ID,
+      '内置角色未填写模型时仍会自动回填默认预设',
+    );
+  }
 }
 
 /* ================================================================== */
@@ -653,6 +724,15 @@ async function verifyGapFixes(): Promise<void> {
   assert(docReq.function === 'document', '功能标签支持 document 类型');
   assert(secReq.function === 'security', '功能标签支持 security 类型');
 
+  const documentRoles = roles.filter(
+    (item) => item.capabilityTags?.functions.includes('document'),
+  );
+  const securityRoles = roles.filter(
+    (item) => item.capabilityTags?.functions.includes('security'),
+  );
+  assert(documentRoles.length >= 2, '默认角色已覆盖 document 能力');
+  assert(securityRoles.length >= 1, '默认角色已覆盖 security 能力');
+
   /* ---- 6. 角色模型层级对齐设计文档 ---- */
   const prdReviewer = roles.find((r) => r.id === 'prd-reviewer');
   const apiReviewer = roles.find((r) => r.id === 'api-reviewer');
@@ -663,6 +743,276 @@ async function verifyGapFixes(): Promise<void> {
   assert(apiReviewer?.preferredModelTier === 'premium', '接口审查员为 premium');
   assert(logicReviewer?.preferredModelTier === 'premium', '逻辑审查员为 premium');
   assert(bugAnalyst?.preferredModelTier === 'premium', '缺陷分析员为 premium');
+
+  /* ---- 7. 动态工作流审查-修复回环 ---- */
+  const dynamicBuilder = new DynamicWorkflowBuilder();
+  const reviewFixPlan: ExecutionPlan = {
+    intent: '验证审查修复回环',
+    steps: [
+      {
+        order: 1,
+        description: '完成后端实现',
+        requiredCapability: {
+          function: 'develop',
+          lane: 'implementation',
+          expertise: ['backend'],
+        },
+        outputArtifact: 'backend-code',
+      },
+      {
+        order: 2,
+        description: '执行安全审查',
+        requiredCapability: {
+          function: 'security',
+          lane: 'review',
+          expertise: ['security'],
+        },
+        inputArtifacts: ['backend-code'],
+        outputArtifact: 'review-report',
+      },
+      {
+        order: 3,
+        description: '修复审查发现的问题',
+        requiredCapability: {
+          function: 'fix',
+          lane: 'implementation',
+          expertise: ['backend'],
+        },
+        inputArtifacts: ['review-report'],
+        outputArtifact: 'fix-code',
+      },
+      {
+        order: 4,
+        description: '输出最终交付总结',
+        requiredCapability: {
+          function: 'document',
+          lane: 'coordination',
+          expertise: ['delivery'],
+        },
+        inputArtifacts: ['review-report', 'fix-code'],
+        outputArtifact: 'delivery-summary',
+      },
+    ],
+    parallelGroups: [],
+    qualityGate: {
+      reviewStepOrder: 2,
+      requireTest: false,
+      maxFixCycles: 2,
+    },
+  };
+  const reviewFixMatches = new RoleMatcher().matchAll(
+    reviewFixPlan.steps.map((step) => step.requiredCapability),
+    roles,
+  );
+  const reviewFixWorkflow = dynamicBuilder.buildWorkflow(
+    reviewFixPlan,
+    reviewFixMatches,
+    '验证审查修复闭环',
+  );
+  assert(reviewFixMatches.get(1)?.role.id === 'logic-reviewer', 'security 步骤已匹配逻辑审查员');
+  assert(reviewFixMatches.get(3)?.role.id === 'final-approver' || reviewFixMatches.get(3)?.role.id === 'requirements-designer', 'document 步骤已匹配文档相关角色');
+  assert(reviewFixWorkflow.nodes.find((item) => item.id === 'step-2')?.inputMapping?.includes('backend-code') === true, '动态工作流节点已保留输入工件映射');
+  assert(reviewFixWorkflow.edges.some((item) => item.from === 'step-2' && item.to === 'step-3' && item.condition === 'issues-found'), '审查节点发现问题后进入修复');
+  assert(reviewFixWorkflow.edges.some((item) => item.from === 'step-2' && item.to === 'step-4' && item.condition === 'approved'), '审查节点通过后直接进入下一步');
+  assert(reviewFixWorkflow.edges.some((item) => item.from === 'step-3' && item.to === 'step-2' && item.condition === 'success'), '修复完成后会重新回到审查');
+  assert(!reviewFixWorkflow.edges.some((item) => item.from === 'step-2' && item.to === 'step-3' && item.condition === 'success'), '审查节点不会再以 success 直连修复');
+
+  /* ---- 8. RuntimeLlmClient 失败后重路由 ---- */
+  const runtimePayload = {
+    version: '2.1.0',
+    generatedAt: '2026-04-08T00:00:00.000Z',
+    workspaceFolders: ['D:/project-management-platform/dev-team-agent'],
+    isWorkspaceTrusted: true,
+    providers: [
+      {
+        id: 'primary',
+        name: '主连接',
+        vendorType: 'openai' as const,
+        baseUrl: 'https://primary.example.com/v1',
+        authScheme: 'bearer' as const,
+        secretRef: 'PRIMARY_KEY',
+        discoveryStrategy: 'models-endpoint' as const,
+        enabled: true,
+        apiKey: 'sk-primary',
+      },
+      {
+        id: 'secondary',
+        name: '备连接',
+        vendorType: 'openai' as const,
+        baseUrl: 'https://secondary.example.com/v1',
+        authScheme: 'bearer' as const,
+        secretRef: 'SECONDARY_KEY',
+        discoveryStrategy: 'models-endpoint' as const,
+        enabled: true,
+        apiKey: 'sk-secondary',
+      },
+      {
+        id: 'tertiary',
+        name: '兜底连接',
+        vendorType: 'openai' as const,
+        baseUrl: 'https://tertiary.example.com/v1',
+        authScheme: 'bearer' as const,
+        secretRef: 'TERTIARY_KEY',
+        discoveryStrategy: 'models-endpoint' as const,
+        enabled: true,
+        apiKey: 'sk-tertiary',
+      },
+    ],
+    roles: [
+      {
+        id: 'pool-runtime-role',
+        name: '运行时池路由角色',
+        description: '验证真实客户端故障切换。',
+        promptTemplate: '请输出测试结果。',
+        providerConnectionId: '',
+        modelId: '',
+        temperature: 0.2,
+        maxTokens: 2000,
+        enabled: true,
+        preferredModelTier: 'premium' as const,
+        routingMode: 'pool' as const,
+        executionPoolId: 'pool-premium',
+      },
+    ],
+    workflows: [],
+    modelCatalog: {
+      primary: [
+        {
+          id: 'gpt-4.1',
+          providerConnectionId: 'primary',
+          displayName: 'GPT-4.1',
+          supportsChat: true,
+          supportsStreaming: false,
+          discoverySource: 'manual' as const,
+        },
+      ],
+      secondary: [
+        {
+          id: 'gpt-4.1',
+          providerConnectionId: 'secondary',
+          displayName: 'GPT-4.1',
+          supportsChat: true,
+          supportsStreaming: false,
+          discoverySource: 'manual' as const,
+        },
+      ],
+      tertiary: [
+        {
+          id: 'gpt-4o',
+          providerConnectionId: 'tertiary',
+          displayName: 'GPT-4o',
+          supportsChat: true,
+          supportsStreaming: false,
+          discoverySource: 'manual' as const,
+        },
+      ],
+    },
+    settings: {
+      defaultWorkflowId: 'workflow-main',
+      executionMode: 'approval' as const,
+      requireApprovalBeforeWrite: true,
+      requireApprovalBeforeRunCommand: true,
+      commandAllowList: [],
+      defaultSelectionStrategy: 'primary-fallback' as const,
+      executionPools: [
+        {
+          id: 'pool-premium',
+          name: '高级池',
+          description: '高优先级执行池。',
+          tier: 'premium' as const,
+          providerConnectionIds: ['primary', 'secondary'],
+          defaultModelId: 'gpt-4.1',
+          fallbackPoolId: 'pool-standard',
+          enabled: true,
+        },
+        {
+          id: 'pool-standard',
+          name: '标准池',
+          description: '标准执行池。',
+          tier: 'standard' as const,
+          providerConnectionIds: ['tertiary'],
+          defaultModelId: 'gpt-4o',
+          enabled: true,
+        },
+      ],
+      modelRouteRules: [
+        {
+          tier: 'premium' as const,
+          preferredPoolId: 'pool-premium',
+          fallbackPoolId: 'pool-standard',
+        },
+      ],
+    },
+  };
+  const runtimeClient = new RuntimeLlmClient(runtimePayload);
+  const originalFetch = globalThis.fetch;
+  const requestRecords: Array<{ providerName: string; executionPoolId?: string; routeReason: string }> = [];
+
+  globalThis.fetch = async (input, init) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+    const body = typeof init?.body === 'string' ? init.body : '';
+
+    if (url.includes('primary.example.com')) {
+      return new Response('主连接暂时不可用', { status: 503 });
+    }
+
+    if (url.includes('secondary.example.com')) {
+      return new Response('备连接暂时不可用', { status: 503 });
+    }
+
+    if (url.includes('tertiary.example.com')) {
+      const requestPayload = JSON.parse(body) as { model?: string };
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content: `故障切换成功：${requestPayload.model}`,
+              },
+            },
+          ],
+        }),
+        {
+          status: 200,
+          headers: {
+            'content-type': 'application/json',
+          },
+        },
+      );
+    }
+
+    return new Response('未知请求', { status: 500 });
+  };
+
+  try {
+    const result = await runtimeClient.executeRole(
+      'pool-runtime-role',
+      '请验证重路由能力',
+      [],
+      {
+        onRequest: (payload) => {
+          requestRecords.push({
+            providerName: payload.provider.name,
+            executionPoolId: payload.executionPoolId,
+            routeReason: payload.routeReason,
+          });
+        },
+      },
+    );
+
+    assert(requestRecords.length === 3, `运行时共发起 3 次尝试（实际 ${requestRecords.length}）`);
+    assert(requestRecords[0]?.providerName === '主连接', '第一次尝试命中高级池主连接');
+    assert(requestRecords[1]?.providerName === '备连接', '第二次尝试切换到高级池备连接');
+    assert(requestRecords[2]?.executionPoolId === 'pool-standard', '第三次尝试已降级到标准池');
+    assert(result.provider.name === '兜底连接', '真实客户端最终命中兜底连接');
+    assert(result.executionPoolId === 'pool-standard', '真实客户端最终返回标准池 ID');
+    assert(result.modelId === 'gpt-4o', '跨池降级后模型切换为标准池默认模型');
+    assert(result.routeReason.includes('第 3 次尝试'), '最终路由原因包含尝试次数');
+    assert(result.routeReason.includes('上一次失败'), '最终路由原因包含前序失败说明');
+    assert(result.content.includes('故障切换成功'), '真实客户端故障切换后成功返回内容');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 
   console.log('  查漏补缺验证完成');
 }
@@ -680,6 +1030,7 @@ async function main(): Promise<void> {
   try {
     verifyM0();
     verifyM1();
+    verifyConfigModelPersistence();
     verifyM4();
     verifyM5();
     verifyM7();

@@ -90,7 +90,7 @@ export function getUserList(params) {
 
 // 获取标签列表 (模拟，或从字典获取)
 // 如果使用 allow-create，这个可能不需要接口，或者从项目标签中获取
-export function getTagList(params) {
+export function getTagList(_params) {
   // 暂时不需要，前端可以自行处理
   return Promise.resolve({ code: 200, data: [] })
 }

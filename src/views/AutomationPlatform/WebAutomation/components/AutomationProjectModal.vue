@@ -223,7 +223,7 @@
             class="product-details-list"
           >
             <div
-              v-for="(product, index) in selectedProductsInfo"
+              v-for="product in selectedProductsInfo"
               :key="product.id"
               class="product-detail-item"
             >
@@ -342,7 +342,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch, computed, onMounted } from 'vue'
+import { ref, reactive, watch, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import { ArrowUp, ArrowDown, Link as LinkIcon, Refresh } from '@element-plus/icons-vue'
 import axios from 'axios'
@@ -420,7 +420,7 @@ const getProductAddresses = (product) => {
              product.addresses = [addr]
           }
        }
-    } catch(e) {
+    } catch {
        product.addresses = [addr]
     }
   }
@@ -503,7 +503,7 @@ watch(() => props.visible, async (val) => {
           try { 
             const parsed = JSON.parse(form.product_ids)
             form.product_ids = Array.isArray(parsed) ? parsed : []
-          } catch(e) { 
+          } catch { 
             form.product_ids = [] 
           }
       } else if (typeof form.product_ids === 'number') {
@@ -526,7 +526,7 @@ watch(() => props.visible, async (val) => {
         }
       
       if (typeof form.test_steps === 'string') {
-        try { form.test_steps = JSON.parse(form.test_steps) } catch(e) { form.test_steps = [] }
+        try { form.test_steps = JSON.parse(form.test_steps) } catch { form.test_steps = [] }
       }
       
       if (form.product_ids.length > 0) {
@@ -555,7 +555,6 @@ watch(() => props.visible, async (val) => {
               }
               selectedProductsInfo.value.forEach(p => getProductAddresses(p))
 
-              const totalDefaultAddresses = selectedProductsInfo.value.reduce((acc, p) => acc + (p.addresses ? p.addresses.length : 0), 0)
               // 简单匹配：如果保存的地址数量与默认地址数量一致，尝试恢复
               // 或者直接按顺序填充
               let addrIndex = 0

@@ -83,6 +83,7 @@ interface DerivedRunState {
   toolName?: string;
   lastRoleName?: string;
   lastModelLabel?: string;
+  lastRouteLabel?: string;
   modelStatus: 'not-called' | 'running' | 'completed' | 'failed';
   outputPreview?: string;
   canResume: boolean;
@@ -128,6 +129,7 @@ interface TaskCenterRunCard {
   waitingReason?: string;
   summary?: string;
   outputLabel?: string;
+  routeLabel?: string;
   canResume: boolean;
 }
 
@@ -145,6 +147,7 @@ interface TaskCenterStepCard {
   workLabel: string;
   executionLabel?: string;
   outputLabel?: string;
+  routeLabel?: string;
   relationLabel?: string;
   reviewLabel?: string;
   canResume: boolean;
@@ -202,6 +205,7 @@ interface TaskCenterExecutionCard {
   executionLabel?: string;
   updatedLabel?: string;
   outputLabel?: string;
+  routeLabel?: string;
   canResume: boolean;
   runId?: string;
 }
@@ -926,6 +930,7 @@ export class TaskCenterViewProvider
       waitingReason: run.waitingReason ? truncateText(run.waitingReason, 180) : undefined,
       summary: run.summary ? truncateStructuredText(run.summary, 320) : undefined,
       outputLabel: run.outputPreview ? truncateStructuredText(run.outputPreview, 320) : undefined,
+      routeLabel: run.lastRouteLabel ? truncateStructuredText(run.lastRouteLabel, 220) : undefined,
       canResume: run.canResume,
     };
   }
@@ -978,6 +983,7 @@ export class TaskCenterViewProvider
           runtimeSummary?.executionLabel
           ?? buildDefaultNodeExecutionLabel(node.type, status),
         outputLabel: runtimeSummary?.outputLabel,
+        routeLabel: runtimeSummary?.routeLabel,
         relationLabel: predecessors.length
           ? `上游：${predecessors.join(' / ')}`
           : node.type === 'start'
@@ -1287,6 +1293,9 @@ export class TaskCenterViewProvider
             ?? '',
             420,
           ) || undefined,
+        routeLabel:
+          buildRouteReasonLabelFromEvent(latestEvent)
+          ?? step.routeLabel,
         canResume: step.canResume,
         runId: step.runId,
       });
@@ -1661,6 +1670,9 @@ export class TaskCenterViewProvider
           toolName: readEventMetadata(latestToolEvent, 'toolName'),
           lastRoleName: readEventMetadata(latestOutputEvent, 'roleName'),
           lastModelLabel: buildModelLabelFromEvent(latestOutputEvent),
+          lastRouteLabel:
+            buildRouteReasonLabelFromEvent(latestOutputEvent)
+            ?? buildRouteReasonLabelFromEvent(latestModelEvent),
           modelStatus: resolveModelInvocationStatus(
             latestModelEvent,
             latestNodeCompletionEvent,
@@ -2399,6 +2411,7 @@ export class TaskCenterViewProvider
           '<p class="muted-text">' + escapeHtml(run.modelLabel) + '</p>' +
           '<p class="muted-text">' + escapeHtml(run.realtimeLabel) + '</p>' +
           (run.waitingReason ? '<p class="muted-text">等待原因：' + escapeHtml(run.waitingReason) + '</p>' : '') +
+          (run.routeLabel ? '<div class="run-detail structured-text">路由说明：\n' + escapeHtml(run.routeLabel) + '</div>' : '') +
           (run.summary ? '<div class="run-detail structured-text">节点摘要：\\n' + escapeHtml(run.summary) + '</div>' : '') +
           (run.outputLabel ? '<div class="run-detail structured-text">最近输出：\\n' + escapeHtml(run.outputLabel) + '</div>' : '') +
           actionMarkup +
@@ -2450,6 +2463,7 @@ export class TaskCenterViewProvider
             resumeMarkup +
           '</div>' +
           '<div class="step-work">' + escapeHtml(step.workLabel) + '</div>' +
+          (step.routeLabel ? '<div class="step-meta structured-text">路由说明：\n' + escapeHtml(step.routeLabel) + '</div>' : '') +
           (step.outputLabel ? '<div class="step-meta structured-text">输出摘录：\\n' + escapeHtml(step.outputLabel) + '</div>' : '') +
           '<div class="meta-pills">' + pills + '</div>' +
         '</article>';
@@ -2552,6 +2566,7 @@ export class TaskCenterViewProvider
               '<div class="pill ' + toneClass(card.statusTone) + '">' + escapeHtml(card.statusLabel) + '</div>' +
             '</div>' +
             '<div class="meta-pills">' + meta + '</div>' +
+            (card.routeLabel ? '<div class="log-detail structured-text">路由说明：\n' + escapeHtml(card.routeLabel) + '</div>' : '') +
             (card.outputLabel ? '<div class="log-detail structured-text">' + escapeHtml(card.outputLabel) + '</div>' : '') +
             actionMarkup +
           '</article>';
@@ -3224,14 +3239,39 @@ function readRawEventMetadata(
 function buildModelLabelFromEvent(
   event: RuntimeEvent | undefined,
 ): string | undefined {
+  const executionPoolName = readEventMetadata(event, 'executionPoolName');
   const providerName = readEventMetadata(event, 'providerName');
   const modelId = readEventMetadata(event, 'modelId');
+
+  if (executionPoolName && providerName && modelId) {
+    return `${executionPoolName} · ${providerName} / ${modelId}`;
+  }
 
   if (providerName && modelId) {
     return `${providerName} / ${modelId}`;
   }
 
-  return modelId ?? providerName;
+  if (executionPoolName && modelId) {
+    return `${executionPoolName} · ${modelId}`;
+  }
+
+  return modelId ?? providerName ?? executionPoolName;
+}
+
+/**
+ * 从事件中提取路由原因。
+ *
+ * Args:
+ * event: 运行时事件。
+ *
+ * Returns:
+ * 返回路由原因文本。
+ */
+function buildRouteReasonLabelFromEvent(
+  event: RuntimeEvent | undefined,
+): string | undefined {
+  const routeReason = readEventMetadata(event, 'routeReason');
+  return routeReason ? truncateStructuredText(routeReason, 260) : undefined;
 }
 
 /**
@@ -3346,6 +3386,7 @@ function resolveNodeRuntimeSummary(
       modelLabel?: string;
       executionLabel?: string;
       outputLabel?: string;
+      routeLabel?: string;
     }
   | undefined {
   const nodeEvents = events.filter((item) => item.nodeId === nodeId);
@@ -3381,6 +3422,9 @@ function resolveNodeRuntimeSummary(
           ? '节点已完成'
           : undefined,
     outputLabel: outputPreview ? truncateStructuredText(outputPreview, 260) : undefined,
+    routeLabel:
+      buildRouteReasonLabelFromEvent(latestOutputEvent)
+      ?? buildRouteReasonLabelFromEvent(latestModelEvent),
   };
 }
 

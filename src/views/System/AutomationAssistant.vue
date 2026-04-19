@@ -475,7 +475,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed, reactive } from 'vue'
+import { ref, onMounted, reactive } from 'vue'
 import { 
   Operation, Document, Connection, Link, Plus, Refresh, Edit, Delete 
 } from '@element-plus/icons-vue'
@@ -526,10 +526,7 @@ const getEventLabel = (val) => {
   return item ? item.label : val
 }
 
-const getConditionLabel = (val) => {
-  const item = conditionOptions.value.find(o => o.value === val)
-  return item ? item.label : val
-}
+
 
 // const getActionLabel = (val) => {
 //   const item = actionOptions.value.find(o => o.value === val)
@@ -676,7 +673,7 @@ const handleDeleteRule = (row) => {
         ElMessage.success('删除成功')
         fetchRules()
       }
-    } catch (error) {
+    } catch {
       ElMessage.error('删除失败')
     }
   })
@@ -687,8 +684,8 @@ const handleStatusChange = async (row, val) => {
   try {
     await toggleRule({ rule_id: row.rule_id, is_active: val })
     ElMessage.success('状态更新成功')
-  } catch (error) {
-    row.is_active = !val // Revert
+  } catch {
+    row.is_active = !val // 回滚
     ElMessage.error('更新失败')
   }
 }

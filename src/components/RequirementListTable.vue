@@ -183,7 +183,7 @@ import { watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserList } from '@/composables/useUserList'
 import { useWorkflowStatus } from '@/composables/useWorkflowStatus'
-import { Warning, Delete } from '@element-plus/icons-vue'
+import { Delete } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
 import {
   PRIORITY_MAP,

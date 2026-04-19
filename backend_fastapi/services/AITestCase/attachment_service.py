@@ -2,7 +2,7 @@
 """
 附件解析服务
 负责解析用户上传的文件和URL链接，提取文本内容用于 AI 分析
-支持的文件格式：.txt .md .csv .docx .xlsx .pdf
+支持的文件格式：.txt .md .csv .docx .xlsx .pdf .json .yaml .yml .html .png .jpg .jpeg .gif .bmp .webp
 支持的链接类型：普通网页链接、飞书文档链接
 """
 
@@ -18,7 +18,10 @@ from backend_fastapi.core.config import settings
 logger = logging.getLogger(__name__)
 
 # 允许的文件扩展名
-ALLOWED_EXTENSIONS = {'.txt', '.md', '.csv', '.docx', '.xlsx', '.pdf', '.json', '.yaml', '.yml', '.html'}
+ALLOWED_EXTENSIONS = {'.txt', '.md', '.csv', '.docx', '.xlsx', '.pdf', '.json', '.yaml', '.yml', '.html',
+                      '.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp'}
+# 图片类型扩展名
+IMAGE_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp'}
 # 单个文件最大大小（10MB）
 MAX_FILE_SIZE = 10 * 1024 * 1024
 # URL 抓取超时（秒）
@@ -58,6 +61,8 @@ class AttachmentService:
                 text = self._parse_pdf(content)
             elif ext == '.html':
                 text = self._parse_html_content(content.decode('utf-8', errors='ignore'))
+            elif ext in IMAGE_EXTENSIONS:
+                text = self._parse_image(filename, content)
             else:
                 text = content.decode('utf-8', errors='ignore')
         except Exception as e:
@@ -499,6 +504,29 @@ class AttachmentService:
                     parts.append(f"[PDF 页数过多，仅解析前 100 页]")
                     break
         return '\n'.join(parts)
+
+    def _parse_image(self, filename: str, content: bytes) -> str:
+        """
+        解析图片文件，提取基本信息描述
+        图片内容将以 base64 编码保存，供后续 LLM 多模态接口分析
+        参数：
+            filename (str): 文件名
+            content (bytes): 图片二进制内容
+        返回：
+            str: 图片描述文本（含 base64 编码数据标记）
+        """
+        import base64
+        ext = self._get_extension(filename).lstrip('.')
+        # 统一 jpg 为 jpeg 以符合 MIME 规范
+        mime_ext = 'jpeg' if ext == 'jpg' else ext
+        b64 = base64.b64encode(content).decode('utf-8')
+        size_kb = len(content) / 1024
+        text_parts = [
+            f"[图片文件] {filename}",
+            f"格式: {ext.upper()}, 大小: {size_kb:.1f}KB",
+            f"![image](data:image/{mime_ext};base64,{b64})",
+        ]
+        return '\n'.join(text_parts)
 
     def _parse_html_content(self, html: str) -> str:
         """

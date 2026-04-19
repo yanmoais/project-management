@@ -10,6 +10,7 @@
         placeholder="可不选，用于筛选关联数据"
         filterable
         clearable
+        size="small"
         style="width: 100%;"
         @change="handleProjectChange"
       >
@@ -23,8 +24,14 @@
     </div>
 
     <!-- 2. 知识库参考（按维度展示，层级树+多选） -->
-    <div class="context-field" style="margin-top: 4px;">
-      <div class="context-field-label" style="margin-bottom: 8px;">
+    <div
+      class="context-field"
+      style="margin-top: 4px;"
+    >
+      <div
+        class="context-field-label"
+        style="margin-bottom: 6px;"
+      >
         <el-icon><Collection /></el-icon> 知识库参考
         <el-tag
           v-if="totalKnowledgeCount > 0"
@@ -73,7 +80,10 @@
                 @check="(node, data) => handleTreeCheck(dim.key, data)"
               />
             </template>
-            <div v-else class="dimension-empty">
+            <div
+              v-else
+              class="dimension-empty"
+            >
               暂无该类型文档
             </div>
           </div>
@@ -81,38 +91,69 @@
       </el-collapse>
     </div>
 
-    <!-- 3. 关联需求（远程搜索，可选） -->
-    <div class="context-field">
-      <div class="context-field-label">
-        <el-icon><Document /></el-icon> 关联需求
-        <el-tag
-          v-if="localConfig.req_ids?.length"
+    <!-- 搜索关联区域：两列网格布局 -->
+    <div class="context-search-grid">
+      <!-- 3. 关联需求 -->
+      <div class="context-field">
+        <div class="context-field-label">
+          <el-icon><Document /></el-icon> 关联需求
+          <el-tag
+            v-if="localConfig.req_ids?.length"
+            size="small"
+            type="info"
+          >
+            {{ localConfig.req_ids.length }}
+          </el-tag>
+        </div>
+        <el-select
+          v-model="localConfig.req_ids"
+          multiple
+          filterable
+          remote
           size="small"
-          type="info"
+          :remote-method="searchRequirements"
+          :loading="reqSearchLoading"
+          placeholder="搜索并选择需求"
+          style="width: 100%;"
+          collapse-tags
+          collapse-tags-tooltip
+          @change="handleReqChange"
         >
-          {{ localConfig.req_ids.length }}
-        </el-tag>
+          <el-option
+            v-for="req in requirementOptions"
+            :key="req.req_id"
+            :label="`${req.req_code} ${req.title}`"
+            :value="req.req_id"
+          />
+        </el-select>
       </div>
-      <el-select
-        v-model="localConfig.req_ids"
-        multiple
-        filterable
-        remote
-        :remote-method="searchRequirements"
-        :loading="reqSearchLoading"
-        placeholder="搜索并选择需求"
-        style="width: 100%;"
-        collapse-tags
-        collapse-tags-tooltip
-        @change="handleReqChange"
-      >
-        <el-option
-          v-for="req in requirementOptions"
-          :key="req.req_id"
-          :label="`${req.req_code} ${req.title}`"
-          :value="req.req_id"
-        />
-      </el-select>
+
+      <!-- 5. 关联缺陷 -->
+      <div class="context-field">
+        <div class="context-field-label">
+          <el-icon><WarningFilled /></el-icon> 关联缺陷
+        </div>
+        <el-select
+          v-model="localConfig.defect_ids"
+          multiple
+          filterable
+          remote
+          size="small"
+          :remote-method="searchDefects"
+          :loading="defectSearchLoading"
+          placeholder="搜索缺陷"
+          style="width: 100%;"
+          collapse-tags
+          collapse-tags-tooltip
+        >
+          <el-option
+            v-for="d in defectOptions"
+            :key="d.defect_id"
+            :label="`${d.defect_code} ${d.title}`"
+            :value="d.defect_id"
+          />
+        </el-select>
+      </div>
     </div>
 
     <!-- 4. 关联子需求（根据已选需求过滤） -->
@@ -134,6 +175,7 @@
         v-model="localConfig.sub_req_ids"
         multiple
         filterable
+        size="small"
         placeholder="选择子需求（可选）"
         style="width: 100%;"
         collapse-tags
@@ -144,32 +186,6 @@
           :key="sub.sub_req_id"
           :label="sub.title"
           :value="sub.sub_req_id"
-        />
-      </el-select>
-    </div>
-
-    <!-- 5. 关联缺陷 -->
-    <div class="context-field">
-      <div class="context-field-label">
-        <el-icon><WarningFilled /></el-icon> 关联缺陷
-      </div>
-      <el-select
-        v-model="localConfig.defect_ids"
-        multiple
-        filterable
-        remote
-        :remote-method="searchDefects"
-        :loading="defectSearchLoading"
-        placeholder="搜索缺陷"
-        style="width: 100%;"
-        collapse-tags
-        collapse-tags-tooltip
-      >
-        <el-option
-          v-for="d in defectOptions"
-          :key="d.defect_id"
-          :label="`${d.defect_code} ${d.title}`"
-          :value="d.defect_id"
         />
       </el-select>
     </div>
@@ -186,6 +202,7 @@
         remote
         reserve-keyword
         remote-show-suffix
+        size="small"
         :remote-method="searchCases"
         :loading="caseSearchLoading"
         :no-data-text="caseEmptyText"
@@ -706,9 +723,9 @@ function syncDocIds() {
 /**
  * 项目变更处理
  * 参数：
- *   projectId (number|null): 选中的项目ID
+ *   _projectId (number|null): 选中的项目ID
  */
-function handleProjectChange(projectId) {
+function handleProjectChange(_projectId) {
   localConfig.req_ids = []
   localConfig.sub_req_ids = []
   localConfig.defect_ids = []
@@ -917,6 +934,14 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* 搜索关联区域两列网格 */
+.context-search-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+
 /* 知识库维度折叠面板 */
 .knowledge-dimensions {
   border: none;
@@ -930,8 +955,8 @@ onMounted(() => {
 }
 
 .knowledge-dimensions :deep(.el-collapse-item__header) {
-  height: 40px;
-  line-height: 40px;
+  height: 34px;
+  line-height: 34px;
   padding: 0 4px;
   border-bottom: none;
   background: transparent;

@@ -118,9 +118,8 @@
 
 <script setup>
 import { ref, watch, computed } from 'vue'
-import { Loading, Check, Close, CircleCheckFilled, WarningFilled } from '@element-plus/icons-vue'
+import { Loading, CircleCheckFilled, WarningFilled } from '@element-plus/icons-vue'
 import axios from 'axios'
-import { ElMessage } from 'element-plus'
 
 const props = defineProps({
   modelValue: {

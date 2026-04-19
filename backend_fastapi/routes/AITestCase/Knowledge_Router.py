@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 AI 知识库管理 — 路由
-处理知识库文档的上传、列表查询、删除、同步等操作
+处理知识库文档的上传、列表查询、删除和索引重建等操作
 """
 
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, Form
@@ -143,14 +143,14 @@ async def sync_knowledge(
     current_user: SysUser = Depends(get_current_user)
 ):
     """
-    手动触发知识库同步（将平台数据同步到 Dify 知识库）
+    手动触发知识库索引重建
     参数：
         project_id (int): 项目ID
         doc_type (str): 同步的文档类型（可选，不传则同步全部类型）
         db (AsyncSession): 数据库会话
         current_user (SysUser): 当前登录用户
     返回：
-        dict: 同步结果
+        dict: 索引重建结果
     """
     try:
         service = KnowledgeService()
@@ -159,7 +159,7 @@ async def sync_knowledge(
             project_id=project_id,
             doc_type=doc_type
         )
-        return {"code": 200, "msg": "同步任务已提交", "data": result}
+        return {"code": 200, "msg": "知识索引重建完成", "data": result}
     except Exception as e:
-        logger.error(f"触发知识库同步失败: {e}")
-        raise HTTPException(status_code=500, detail=f"触发知识库同步失败: {str(e)}")
+        logger.error(f"触发知识索引重建失败: {e}")
+        raise HTTPException(status_code=500, detail=f"触发知识索引重建失败: {str(e)}")

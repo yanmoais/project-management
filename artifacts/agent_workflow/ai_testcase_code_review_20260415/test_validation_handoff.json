@@ -1,0 +1,30 @@
+{
+  "task_goal": "完成AI测试用例链路改动的测试验证与前端规范核查",
+  "summary": "本轮验证需覆盖前端与E2E相关改动。请重点阅读 playwright.config.js、package.json、e2e/fixtures/auth.fixture.js、e2e/ai-testcase/01-login-navigate.spec.js、e2e/ai-testcase/02-session-management.spec.js、e2e/ai-testcase/03-sse-main-flow.spec.js、e2e/ai-testcase/04-knowledge-management.spec.js、src/utils/sse.js、src/views/AITestCase/AITestCaseView.vue、src/api/AITestCase/aiGeneration.js，并结合项目规范核查是否存在禁止的原生交互标签、中文注释遗漏、硬编码地址或密码，以及 sse.js 的重连与心跳超时处理是否可能造成死循环、重复监听或内存泄漏。同时请评估E2E配置与新增脚本之间是否存在明显断链风险。",
+  "artifact_paths": [
+    "playwright.config.js",
+    "package.json",
+    "src/utils/sse.js",
+    "src/views/AITestCase/AITestCaseView.vue",
+    "artifacts/agent_workflow/ai_testcase_code_review_20260415/workflow_board.md"
+  ],
+  "focus_points": [
+    "前端不使用禁止的原生交互标签",
+    "SSE重连与心跳超时逻辑无死循环和内存泄漏风险",
+    "E2E配置、脚本与fixture之间引用关系完整",
+    "配置中不存在硬编码地址或密码",
+    "中文注释与弃用改动符合项目规范"
+  ],
+  "workflow_board": "artifacts/agent_workflow/ai_testcase_code_review_20260415/workflow_board.md",
+  "output_contract": {
+    "must_return": [
+      "status",
+      "summary",
+      "workflow_board",
+      "artifacts",
+      "review_requests",
+      "next_actions"
+    ],
+    "max_summary_chars": 400
+  }
+}

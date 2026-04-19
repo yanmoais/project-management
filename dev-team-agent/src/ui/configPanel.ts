@@ -1759,6 +1759,15 @@ export class ConfigPanel {
           '        <input type="checkbox" data-role-index="' + index + '" data-role-toggle="parallel" ' + (item.parallel ? 'checked' : '') + ' ' + (index === 0 ? 'disabled' : '') + ' />',
           '      </div>',
           '    </div>',
+          '    <div class="field full">',
+          '      <div class="switch-row">',
+          '        <div>',
+          '          <strong>保存当前角色</strong>',
+          '          <small>该按钮会复用整份配置保存链路，并把当前角色的模型切换结果一并持久化。</small>',
+          '        </div>',
+          '        <button type="button" class="btn secondary" data-role-save="' + escapeAttr(role.id) + '" ' + (isSaving ? 'disabled' : '') + '>保存当前角色</button>',
+          '      </div>',
+          '    </div>',
           '  </div>',
           '</details>'
         ].join('');
@@ -1802,6 +1811,7 @@ export class ConfigPanel {
             role.modelId = '';
             draft.modelPickerRoleId = role.id;
             draft.modelGroupOpenState[buildModelGroupStateKey(role.id, role.providerConnectionId)] = true;
+            showClientNote('AI 配置已切换，请重新选择模型后再保存当前角色。');
             renderRoles();
             return;
           }
@@ -1858,6 +1868,23 @@ export class ConfigPanel {
           });
           role.reviewTargets = checkedTargets;
           renderRoles();
+        });
+      });
+
+      container.querySelectorAll('[data-role-save]').forEach(function(button) {
+        button.addEventListener('click', function(event) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (isSaving) {
+            return;
+          }
+
+          const roleId = button.getAttribute('data-role-save');
+          if (roleId) {
+            draft.roleOpenState[roleId] = true;
+          }
+
+          saveConfig();
         });
       });
 
@@ -3012,6 +3039,7 @@ export class ConfigPanel {
           }
           role.modelId = button.getAttribute('data-model-option') || '';
           draft.modelPickerRoleId = '';
+          showClientNote('模型已更新到编辑草稿，请点击“保存当前角色”或“保存配置”完成持久化。');
           renderRoles();
         });
       });

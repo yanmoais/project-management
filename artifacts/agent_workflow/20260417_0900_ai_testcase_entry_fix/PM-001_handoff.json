@@ -1,0 +1,30 @@
+{
+  "task_goal": "完成 AI 测试用例页面进入即报错任务的轻量 PRD 与修复说明",
+  "summary": "本轮为 AI 测试用例页面回归缺陷重开任务。用户反馈页面一进入即报错，要求同时修复页面与后端接口问题，并补强测试工程师规则约束。请围绕页面初始化链路和真实失败接口做轻量需求分析，输出可直接进入开发的修复说明，至少明确：一、页面首屏进入时报错的候选根因与排查边界；二、前端请求参数、后端路由、返回结构、错误码和页面状态处理的协议口径；三、前端开发与后端开发的职责拆分；四、测试阶段的最小验收口径与回归范围；五、若 PRD 审查采用轻量模式，需要审哪些高风险点。",
+  "artifact_paths": [
+    "artifacts/agent_workflow/20260417_0900_ai_testcase_entry_fix/workflow_board.md",
+    "artifacts/agent_workflow/20260417_0000_ai_testcase_ui_enhancement/workflow_board.md",
+    "src/views/AITestCase/AITestCaseView.vue",
+    "src/api/AITestCase/aiGeneration.js",
+    "backend_fastapi/routes/AITestCase/AIGeneration_Router.py"
+  ],
+  "focus_points": [
+    "页面进入即报错的首屏链路与真实失败接口边界",
+    "前后端接口协议、错误码和状态处理是否 1:1 对齐",
+    "前端与后端修复职责的最小闭环拆分",
+    "轻量 PRD 需要覆盖的验收口径与回归范围",
+    "测试工程师强约束需在设计阶段提前固化"
+  ],
+  "workflow_board": "artifacts/agent_workflow/20260417_0900_ai_testcase_entry_fix/workflow_board.md",
+  "output_contract": {
+    "must_return": [
+      "status",
+      "summary",
+      "workflow_board",
+      "artifacts",
+      "review_requests",
+      "next_actions"
+    ],
+    "max_summary_chars": 400
+  }
+}

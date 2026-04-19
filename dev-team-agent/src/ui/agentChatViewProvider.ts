@@ -82,6 +82,7 @@ interface AgentChatMessageCard {
   createdLabel: string;
   tone: UiTone;
   metaLabels: string[];
+  isLive?: boolean;
 }
 
 /**
@@ -932,6 +933,26 @@ export class AgentChatViewProvider
         id: item.id,
         name: item.name,
       }));
+    const roleTodoGroups = buildRoleTodoGroups(
+      currentEvents,
+      deliverySource,
+      config,
+      selectedWorkflowId,
+    );
+    const roleDeliveryGroups = buildRoleDeliveryGroups(
+      deliverySource,
+      config,
+      selectedWorkflowId,
+      currentEvents,
+    );
+    const messages = buildThreadMessageCards(
+      selectedSession.messages,
+      selectedSession.status,
+      currentEvents,
+      currentRunRecord,
+      roleTodoGroups,
+      this.pendingLaunches.has(selectedSession.sessionId),
+    );
 
     return {
       title: 'Agent 会话',
@@ -947,19 +968,9 @@ export class AgentChatViewProvider
       workflowOptions,
       attachments: selectedSession.attachments,
       attachmentItems: this.buildAttachmentItems(selectedSession.attachments),
-      messages: buildMessageCards(selectedSession.messages),
-      roleTodoGroups: buildRoleTodoGroups(
-        currentEvents,
-        deliverySource,
-        config,
-        selectedWorkflowId,
-      ),
-      roleDeliveryGroups: buildRoleDeliveryGroups(
-        deliverySource,
-        config,
-        selectedWorkflowId,
-        currentEvents,
-      ),
+      messages,
+      roleTodoGroups,
+      roleDeliveryGroups,
       archived: selectedSession.archived,
     };
   }
@@ -1226,6 +1237,176 @@ function buildMessageCards(
 }
 
 /**
+ * 构造对话线程消息列表。
+ *
+ * Args:
+ * messages: 持久化消息数组。
+ * sessionStatus: 当前会话状态。
+ * currentEvents: 当前运行事件。
+ * currentRunRecord: 当前运行记录。
+ * roleGroups: 角色进度分组。
+ * hasPendingLaunch: 当前会话是否仍在执行中。
+ *
+ * Returns:
+ * 返回包含实时消息的线程消息数组。
+ */
+function buildThreadMessageCards(
+  messages: ChatSessionMessage[],
+  sessionStatus: ChatSessionRecord['status'],
+  currentEvents: RuntimeEvent[],
+  currentRunRecord: WorkflowRunRecord | undefined,
+  roleGroups: AgentChatRoleTodoGroup[],
+  hasPendingLaunch: boolean,
+): AgentChatMessageCard[] {
+  const cards = buildMessageCards(messages);
+  const liveCard = buildLiveAssistantMessageCard(
+    sessionStatus,
+    currentEvents,
+    currentRunRecord,
+    roleGroups,
+    hasPendingLaunch,
+  );
+
+  return liveCard ? [...cards, liveCard] : cards;
+}
+
+/**
+ * 为运行中的工作流合成实时 assistant 消息。
+ *
+ * Args:
+ * sessionStatus: 当前会话状态。
+ * currentEvents: 当前运行事件。
+ * currentRunRecord: 当前运行记录。
+ * roleGroups: 角色进度分组。
+ * hasPendingLaunch: 当前会话是否仍在执行中。
+ *
+ * Returns:
+ * 返回实时消息卡片；若当前不在执行中则返回 undefined。
+ */
+function buildLiveAssistantMessageCard(
+  sessionStatus: ChatSessionRecord['status'],
+  currentEvents: RuntimeEvent[],
+  currentRunRecord: WorkflowRunRecord | undefined,
+  roleGroups: AgentChatRoleTodoGroup[],
+  hasPendingLaunch: boolean,
+): AgentChatMessageCard | undefined {
+  if (!hasPendingLaunch && sessionStatus !== 'running') {
+    return undefined;
+  }
+
+  const latestEvent = [...currentEvents]
+    .reverse()
+    .find((item) =>
+      item.type.startsWith('model-call-') || item.type.startsWith('node-'),
+    );
+  const updatedAt = latestEvent?.timestamp
+    ?? currentRunRecord?.updatedAt
+    ?? new Date().toISOString();
+  const runId = currentRunRecord?.runId ?? latestEvent?.runId;
+
+  return {
+    id: `live-${runId ?? updatedAt}`,
+    role: 'assistant',
+    roleLabel: '协作进行中',
+    title: 'DevTeam',
+    text: buildLiveAssistantText(currentEvents, roleGroups),
+    createdLabel: formatDateTimeText(updatedAt),
+    tone: 'warning',
+    metaLabels: [
+      '实时更新',
+      runId ? `运行：${shortId(runId)}` : '',
+      roleGroups.length > 0 ? `角色：${roleGroups.length}` : '',
+      latestEvent?.nodeName ? `最新节点：${latestEvent.nodeName}` : '',
+    ].filter(Boolean),
+    isLive: true,
+  };
+}
+
+/**
+ * 生成实时 assistant 消息正文。
+ *
+ * Args:
+ * currentEvents: 当前运行事件。
+ * roleGroups: 角色进度分组。
+ *
+ * Returns:
+ * 返回实时消息正文。
+ */
+function buildLiveAssistantText(
+  currentEvents: RuntimeEvent[],
+  roleGroups: AgentChatRoleTodoGroup[],
+): string {
+  if (roleGroups.length === 0) {
+    const latestEvent = currentEvents.at(-1);
+    if (!latestEvent) {
+      return [
+        'DevTeam 正在协作处理中，本条消息会随运行事件实时更新。',
+        '',
+        '工作流已启动，正在等待首批角色进度。',
+      ].join('\n');
+    }
+
+    return [
+      'DevTeam 正在协作处理中，本条消息会随运行事件实时更新。',
+      '',
+      `最近事件：${latestEvent.title}`,
+      truncateStructuredText(
+        latestEvent.detail || '当前还没有可展示的角色输出。',
+        560,
+      ),
+    ].join('\n');
+  }
+
+  const sortedGroups = [...roleGroups].sort((left, right) => {
+    const priorityDelta = rankRoleGroupTone(left.statusTone) - rankRoleGroupTone(right.statusTone);
+    if (priorityDelta !== 0) {
+      return priorityDelta;
+    }
+
+    return right.updatedAt.localeCompare(left.updatedAt);
+  });
+  const activeGroups = sortedGroups.filter((item) => item.statusTone === 'warning');
+  const completedGroups = sortedGroups.filter((item) => item.statusTone === 'success');
+  const failedGroups = sortedGroups.filter((item) => item.statusTone === 'danger');
+  const lines = [
+    'DevTeam 正在协作处理中，本条消息会随运行事件实时更新。',
+    '',
+    `活跃角色：${activeGroups.length > 0 ? activeGroups.map((item) => item.title).join('、') : '当前没有活跃角色，等待下一步推进'}`,
+  ];
+
+  if (completedGroups.length > 0) {
+    lines.push(`已完成角色：${completedGroups.map((item) => item.title).join('、')}`);
+  }
+
+  if (failedGroups.length > 0) {
+    lines.push(`异常角色：${failedGroups.map((item) => item.title).join('、')}`);
+  }
+
+  for (const group of sortedGroups.slice(0, 3)) {
+    lines.push('');
+    lines.push(`### ${group.title}`);
+    lines.push(`状态：${group.statusLabel}`);
+    if (group.metaLabels.length > 0) {
+      lines.push(`上下文：${group.metaLabels.join('；')}`);
+    }
+
+    const detail = group.outputPreview
+      || group.outputFull
+      || group.items.map((item) => item.title).join('；');
+    if (detail) {
+      lines.push(truncateStructuredText(detail, 560));
+    }
+  }
+
+  if (sortedGroups.length > 3) {
+    lines.push('');
+    lines.push(`其余角色：${sortedGroups.slice(3).map((item) => item.title).join('、')}`);
+  }
+
+  return lines.join('\n');
+}
+
+/**
  * 按角色构造待办分组。
  *
  * Args:
@@ -1351,7 +1532,14 @@ function buildRoleTodoGroups(
         fileChanges,
       } satisfies AgentChatRoleTodoGroup;
     })
-    .sort((left, right) => left.updatedAt.localeCompare(right.updatedAt));
+    .sort((left, right) => {
+      const priorityDelta = rankRoleGroupTone(left.statusTone) - rankRoleGroupTone(right.statusTone);
+      if (priorityDelta !== 0) {
+        return priorityDelta;
+      }
+
+      return right.updatedAt.localeCompare(left.updatedAt);
+    });
 }
 
 /**
@@ -2313,13 +2501,35 @@ function mapRoleStreamTone(eventType: string): UiTone {
     case 'model-call-failed':
       return 'danger';
     case 'model-call-completed':
-      return 'muted';
+      return 'success';
     case 'model-call-delta':
     case 'model-call-started':
-      return 'success';
     case 'model-call-prompt':
     default:
       return 'warning';
+  }
+}
+
+/**
+ * 计算角色分组的展示优先级。
+ *
+ * Args:
+ * tone: 分组色调。
+ *
+ * Returns:
+ * 返回用于排序的优先级，越小越靠前。
+ */
+function rankRoleGroupTone(tone: UiTone): number {
+  switch (tone) {
+    case 'danger':
+      return 0;
+    case 'warning':
+      return 1;
+    case 'muted':
+      return 2;
+    case 'success':
+    default:
+      return 3;
   }
 }
 

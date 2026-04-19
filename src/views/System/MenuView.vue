@@ -420,7 +420,6 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Menu, Folder, Document, Operation, Plus, Refresh, Edit, Delete, Search } from '@element-plus/icons-vue'
 
 const loading = ref(true)
-const showSearch = ref(true)
 const title = ref("")
 const open = ref(false)
 const isExpandAll = ref(false)
@@ -522,15 +521,6 @@ function handleQuery() {
   getList()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
-  queryParams.value = {
-    menu_name: undefined,
-    status: undefined
-  }
-  handleQuery()
-}
-
 /** 新增按钮操作 */
 async function handleAdd(row) {
   reset()
@@ -560,13 +550,13 @@ function submitForm() {
   menuRef.value.validate(valid => {
     if (valid) {
       if (form.value.menu_id != undefined) {
-        updateMenu(form.value).then(response => {
+        updateMenu(form.value).then(_response => {
           ElMessage.success("修改成功")
           open.value = false
           getList()
         })
       } else {
-        createMenu(form.value).then(response => {
+        createMenu(form.value).then(_response => {
           ElMessage.success("新增成功")
           open.value = false
           getList()

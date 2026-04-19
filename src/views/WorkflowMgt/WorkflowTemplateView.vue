@@ -320,7 +320,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
-  Files, Refresh, Promotion, Warning, ArrowDown, Plus
+  Files, Refresh, Promotion, Warning, ArrowDown
 } from '@element-plus/icons-vue'
 import { getTemplateList, createFromTemplate } from '@/api/WorkflowMgt/workflowApi'
 

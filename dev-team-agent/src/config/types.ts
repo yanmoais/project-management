@@ -427,6 +427,12 @@ export interface ProviderSelection {
   connection: ResolvedProviderConnection;
   /** 选中的模型 ID */
   modelId: string;
+  /** 实际路由模式 */
+  routingMode?: RoleRoutingMode;
+  /** 实际命中的执行池 ID */
+  executionPoolId?: string;
+  /** 实际命中的执行池名称 */
+  executionPoolName?: string;
   /** 选择原因 */
   reason: string;
 }

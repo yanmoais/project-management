@@ -1,0 +1,28 @@
+{
+  "task_goal": "完成 AI 测试用例页面报错修复 PRD 的边界复审",
+  "summary": "PM-002 修订已完成，轻量 PRD 已按上轮五项阻断反馈回写：一、明确 grouped-list 与 models/available 为 URL 查询参数；二、明确 handleSaveTestPoint 与 handleSaveTestCase 仅更新会话态 store，不调用后端持久化接口，并补齐两个 save payload 字段定义；三、区分临时止血与最终正式修复；四、补齐真实接口测试、Playwright 控制台告警检查、编辑保存链路验证、ESLint/Ruff 检查；五、补齐缺陷闭环 7 项要素与关闭条件。请仅执行重开的 PRD-001 复审，不进入开发。",
+  "artifact_paths": [
+    "MD/AI_TestCase_Entry_Fix_PRD.md",
+    "artifacts/agent_workflow/20260417_0900_ai_testcase_entry_fix/PM-002_handoff.json",
+    "artifacts/agent_workflow/20260417_0900_ai_testcase_entry_fix/workflow_board.md"
+  ],
+  "focus_points": [
+    "grouped-list 与 models/available 查询参数协议是否已准确改正",
+    "保存链路是否明确为仅更新会话态 store 且 payload 字段已补齐",
+    "临时止血与最终正式修复的异常流与关闭口径是否已区分",
+    "真实接口测试、Playwright 控制台告警、编辑保存链路、ESLint/Ruff 是否已完整覆盖",
+    "缺陷闭环 7 项要素与关闭条件是否完整且无歧义"
+  ],
+  "workflow_board": "artifacts/agent_workflow/20260417_0900_ai_testcase_entry_fix/workflow_board.md",
+  "output_contract": {
+    "must_return": [
+      "status",
+      "summary",
+      "workflow_board",
+      "artifacts",
+      "review_requests",
+      "next_actions"
+    ],
+    "max_summary_chars": 400
+  }
+}

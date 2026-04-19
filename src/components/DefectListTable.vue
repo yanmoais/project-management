@@ -155,7 +155,7 @@ import {
   DEFECT_STATUS_TYPE_MAP
 } from '@/utils/constants'
 
-const props = defineProps({
+defineProps({
   data: {
     type: Array,
     default: () => []

@@ -62,13 +62,25 @@ export class MockLlmClient {
     contextBlocks: string[] = [],
     hooks?: RoleExecutionHooks,
   ): Promise<RoleExecutionResult> {
-    const { role, provider, modelId } = this.resolveExecutionTarget(roleId);
+    const {
+      role,
+      provider,
+      modelId,
+      routingMode,
+      executionPoolId,
+      executionPoolName,
+      routeReason,
+    } = this.resolveExecutionTarget(roleId);
     const userPrompt = this.buildUserPrompt(task, contextBlocks);
 
     await hooks?.onRequest?.({
       role,
       provider,
       modelId,
+      routingMode,
+      executionPoolId,
+      executionPoolName,
+      routeReason,
       systemPrompt: role.promptTemplate,
       userPrompt,
       supportsStreaming: true,
@@ -90,6 +102,10 @@ export class MockLlmClient {
         role,
         provider,
         modelId,
+        routingMode,
+        executionPoolId,
+        executionPoolName,
+        routeReason,
         content,
       };
     }
@@ -107,6 +123,10 @@ export class MockLlmClient {
       role,
       provider,
       modelId,
+      routingMode,
+      executionPoolId,
+      executionPoolName,
+      routeReason,
       content,
     };
   }
@@ -124,6 +144,10 @@ export class MockLlmClient {
     role: ExtendedRoleDefinition;
     provider: ResolvedProviderConnection;
     modelId: string;
+    routingMode: 'fixed' | 'pool';
+    executionPoolId?: string;
+    executionPoolName?: string;
+    routeReason: string;
   } {
     const role = this.requireRole(roleId);
     const selection = this.modelRouter.routeForRole(role);
@@ -138,6 +162,12 @@ export class MockLlmClient {
       role,
       provider,
       modelId,
+      routingMode: selection.routingMode ?? (role.routingMode ?? 'fixed'),
+      executionPoolId: selection.executionPoolId ?? role.executionPoolId,
+      executionPoolName:
+        selection.executionPoolName
+        ?? this.resolveExecutionPoolName(selection.executionPoolId ?? role.executionPoolId),
+      routeReason: selection.reason,
     };
   }
 
@@ -279,5 +309,22 @@ export class MockLlmClient {
     }
 
     return provider;
+  }
+
+  /**
+   * 解析执行池名称。
+   *
+   * Args:
+   * executionPoolId: 执行池标识。
+   *
+   * Returns:
+   * 返回执行池名称；若不存在则返回 undefined。
+   */
+  private resolveExecutionPoolName(executionPoolId?: string): string | undefined {
+    if (!executionPoolId) {
+      return undefined;
+    }
+
+    return this.payload.settings.executionPools.find((item) => item.id === executionPoolId)?.name;
   }
 }

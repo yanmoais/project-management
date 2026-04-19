@@ -7,7 +7,6 @@ import { useUserStore } from '@/store/Auth/user'
  */
 export function checkPermission(value) {
   if (value && value instanceof Array && value.length > 0) {
-    const roles = useUserStore().roles
     const permissions = useUserStore().permissions
     const permissionDatas = value
     const all_permission = "*:*:*";

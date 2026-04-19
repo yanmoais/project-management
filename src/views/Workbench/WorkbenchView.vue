@@ -759,7 +759,7 @@ const loadActiveFieldsFromStorage = () => {
         activeFields.value = arr
       }
     }
-  } catch (e) {
+  } catch {
     // 解析失败时使用默认字段
   }
 }
@@ -1013,7 +1013,6 @@ const initGanttChart = () => {
   const seriesData = validTodos.map((t, idx) => {
     const start = dayjs(t.start_time).valueOf()
     const end = dayjs(t.end_date).valueOf()
-    const today = dayjs().valueOf()
     const isLate = isDelayed(t)
     return {
       value: [start, end, validTodos.length - 1 - idx],

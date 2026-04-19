@@ -289,7 +289,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, toRefs, onMounted, computed } from 'vue'
+import { ref, reactive, toRefs, onMounted } from 'vue'
 import { getPostList, getPost, deletePost, createPost, updatePost } from '@/api/SystemManager/PostView'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Menu, Check, Close, Plus, Refresh, Edit, Delete, Search } from '@element-plus/icons-vue'
@@ -394,18 +394,6 @@ function handleQuery() {
   getList()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
-  queryParams.value = {
-    page: 1,
-    page_size: 10,
-    post_code: undefined,
-    post_name: undefined,
-    status: undefined
-  }
-  handleQuery()
-}
-
 /** 新增按钮操作 */
 function handleAdd() {
   reset()
@@ -428,13 +416,13 @@ function submitForm() {
   postRef.value.validate(valid => {
     if (valid) {
       if (form.value.post_id != undefined) {
-        updatePost(form.value).then(response => {
+        updatePost(form.value).then(_response => {
           ElMessage.success("修改成功")
           open.value = false
           getList()
         })
       } else {
-        createPost(form.value).then(response => {
+        createPost(form.value).then(_response => {
           ElMessage.success("新增成功")
           open.value = false
           getList()

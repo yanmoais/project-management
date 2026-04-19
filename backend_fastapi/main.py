@@ -59,6 +59,7 @@ from backend_fastapi.routes.QualityMgt import Release_Router, Cost_Router
 from backend_fastapi.routes.WorkflowMgt import Workflow_Router, WorkflowTransition_Router
 from backend_fastapi.routes.AITestCase.AIGeneration_Router import router as ai_generation_router
 from backend_fastapi.routes.AITestCase.Knowledge_Router import router as ai_knowledge_router
+from backend_fastapi.routes.AITestCase.AIRuntime_Router import router as ai_runtime_router
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -143,6 +144,7 @@ app.include_router(WorkflowTransition_Router.router, prefix="/api/workflow/trans
 # AI 测试用例生成路由
 app.include_router(ai_generation_router, prefix="/api/ai-testcase")
 app.include_router(ai_knowledge_router, prefix="/api/ai-testcase/knowledge")
+app.include_router(ai_runtime_router, prefix="/api/ai-testcase")
 
 @app.get("/")
 async def root():

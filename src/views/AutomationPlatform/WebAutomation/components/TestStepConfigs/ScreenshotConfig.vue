@@ -48,7 +48,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { Camera, Timer, CopyDocument, Warning, Check, InfoFilled } from '@element-plus/icons-vue'
+import { Camera, Check } from '@element-plus/icons-vue'
 
 const props = defineProps({
   modelValue: {

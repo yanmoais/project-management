@@ -1,0 +1,277 @@
+
+> vue-project-management-platform@0.0.0 lint
+> eslint src --ext .js,.vue
+
+
+D:\project-management-platform\src\components\common\RichTextRenderer.vue
+  5:5  warning  'v-html' directive can lead to XSS attack  vue/no-v-html
+
+D:\project-management-platform\src\views\AITestCase\components\AttachmentPanel.vue
+  16:31   warning  Expected 1 line break after opening tag (`<el-icon>`), but no line breaks found    vue/singleline-html-element-content-newline
+  16:47   warning  Expected 1 line break before closing tag (`</el-icon>`), but no line breaks found  vue/singleline-html-element-content-newline
+  18:65   warning  Expected 1 line break after opening tag (`<h4>`), but no line breaks found         vue/singleline-html-element-content-newline
+  18:83   warning  Expected 1 line break before closing tag (`</h4>`), but no line breaks found       vue/singleline-html-element-content-newline
+  19:47   warning  Expected 1 line break after opening tag (`<p>`), but no line breaks found          vue/singleline-html-element-content-newline
+  19:89   warning  Expected 1 line break before closing tag (`</p>`), but no line breaks found        vue/singleline-html-element-content-newline
+  24:40   warning  'class' should be on a new line                                                    vue/max-attributes-per-line
+  36:70   warning  ':title' should be on a new line                                                   vue/max-attributes-per-line
+  36:88   warning  Expected 1 line break after opening tag (`<p>`), but no line breaks found          vue/singleline-html-element-content-newline
+  36:102  warning  Expected 1 line break before closing tag (`</p>`), but no line breaks found        vue/singleline-html-element-content-newline
+  38:41   warning  'class' should be on a new line                                                    vue/max-attributes-per-line
+  39:26   warning  '@click' should be on a new line                                                   vue/max-attributes-per-line
+  39:59   warning  'class' should be on a new line                                                    vue/max-attributes-per-line
+  39:59   warning  Attribute "class" should go before "@click"                                        vue/attributes-order
+  44:11   warning  Attribute "class" should go before "@click"                                        vue/attributes-order
+
+D:\project-management-platform\src\views\AITestCase\components\CustomModelFormDialog.vue
+   9:28   warning  ':model' should be on a new line                                                     vue/max-attributes-per-line
+   9:42   warning  ':rules' should be on a new line                                                     vue/max-attributes-per-line
+   9:57   warning  'label-width' should be on a new line                                                vue/max-attributes-per-line
+   9:77   warning  'class' should be on a new line                                                      vue/max-attributes-per-line
+  10:35   warning  'prop' should be on a new line                                                       vue/max-attributes-per-line
+  11:48   warning  'placeholder' should be on a new line                                                vue/max-attributes-per-line
+  13:36   warning  'prop' should be on a new line                                                       vue/max-attributes-per-line
+  14:48   warning  'placeholder' should be on a new line                                                vue/max-attributes-per-line
+  14:66   warning  'style' should be on a new line                                                      vue/max-attributes-per-line
+  15:48   warning  'value' should be on a new line                                                      vue/max-attributes-per-line
+  16:36   warning  'value' should be on a new line                                                      vue/max-attributes-per-line
+  17:40   warning  'value' should be on a new line                                                      vue/max-attributes-per-line
+  18:37   warning  'value' should be on a new line                                                      vue/max-attributes-per-line
+  21:42   warning  'prop' should be on a new line                                                       vue/max-attributes-per-line
+  22:47   warning  'placeholder' should be on a new line                                                vue/max-attributes-per-line
+  24:37   warning  'prop' should be on a new line                                                       vue/max-attributes-per-line
+  25:42   warning  'type' should be on a new line                                                       vue/max-attributes-per-line
+  25:58   warning  'show-password' should be on a new line                                              vue/max-attributes-per-line
+  25:72   warning  'placeholder' should be on a new line                                                vue/max-attributes-per-line
+  27:34   warning  'prop' should be on a new line                                                       vue/max-attributes-per-line
+  28:51   warning  'placeholder' should be on a new line                                                vue/max-attributes-per-line
+  30:35   warning  'prop' should be on a new line                                                       vue/max-attributes-per-line
+  31:53   warning  'placeholder' should be on a new line                                                vue/max-attributes-per-line
+  33:35   warning  'prop' should be on a new line                                                       vue/max-attributes-per-line
+  34:60   warning  ':min' should be on a new line                                                       vue/max-attributes-per-line
+  34:69   warning  ':step' should be on a new line                                                      vue/max-attributes-per-line
+  34:82   warning  'placeholder' should be on a new line                                                vue/max-attributes-per-line
+  34:106  warning  'style' should be on a new line                                                      vue/max-attributes-per-line
+  36:34   warning  'prop' should be on a new line                                                       vue/max-attributes-per-line
+  42:51   warning  Expected 1 line break after opening tag (`<el-button>`), but no line breaks found    vue/singleline-html-element-content-newline
+  42:53   warning  Expected 1 line break before closing tag (`</el-button>`), but no line breaks found  vue/singleline-html-element-content-newline
+  43:35   warning  ':loading' should be on a new line                                                   vue/max-attributes-per-line
+  43:53   warning  '@click' should be on a new line                                                     vue/max-attributes-per-line
+  43:75   warning  Expected 1 line break after opening tag (`<el-button>`), but no line breaks found    vue/singleline-html-element-content-newline
+  43:77   warning  Expected 1 line break before closing tag (`</el-button>`), but no line breaks found  vue/singleline-html-element-content-newline
+
+D:\project-management-platform\src\views\AITestCase\components\ModelManageDialog.vue
+    7:5   warning  Attribute "append-to-body" should go before "@closed"                                vue/attributes-order
+   11:35  warning  '@click' should be on a new line                                                     vue/max-attributes-per-line
+   17:40  warning  Expected 1 line break after opening tag (`<div>`), but no line breaks found          vue/singleline-html-element-content-newline
+   17:45  warning  Expected 1 line break before closing tag (`</div>`), but no line breaks found        vue/singleline-html-element-content-newline
+   18:38  warning  'stripe' should be on a new line                                                     vue/max-attributes-per-line
+   18:45  warning  'v-loading' should be on a new line                                                  vue/max-attributes-per-line
+   18:45  warning  Attribute "v-loading" should go before "stripe"                                      vue/attributes-order
+   18:65  warning  'class' should be on a new line                                                      vue/max-attributes-per-line
+   19:47  warning  'label' should be on a new line                                                      vue/max-attributes-per-line
+   19:59  warning  'width' should be on a new line                                                      vue/max-attributes-per-line
+   20:50  warning  'label' should be on a new line                                                      vue/max-attributes-per-line
+   21:52  warning  'label' should be on a new line                                                      vue/max-attributes-per-line
+   22:46  warning  'label' should be on a new line                                                      vue/max-attributes-per-line
+   22:57  warning  'width' should be on a new line                                                      vue/max-attributes-per-line
+   24:34  warning  Expected 1 line break after opening tag (`<el-tag>`), but no line breaks found       vue/singleline-html-element-content-newline
+   24:56  warning  Expected 1 line break before closing tag (`</el-tag>`), but no line breaks found     vue/singleline-html-element-content-newline
+   27:44  warning  'label' should be on a new line                                                      vue/max-attributes-per-line
+   27:55  warning  'width' should be on a new line                                                      vue/max-attributes-per-line
+   29:43  warning  'type' should be on a new line                                                       vue/max-attributes-per-line
+   29:58  warning  'size' should be on a new line                                                       vue/max-attributes-per-line
+   29:71  warning  Expected 1 line break after opening tag (`<el-tag>`), but no line breaks found       vue/singleline-html-element-content-newline
+   29:73  warning  Expected 1 line break before closing tag (`</el-tag>`), but no line breaks found     vue/singleline-html-element-content-newline
+   30:28  warning  'type' should be on a new line                                                       vue/max-attributes-per-line
+   30:40  warning  'size' should be on a new line                                                       vue/max-attributes-per-line
+   30:53  warning  Expected 1 line break after opening tag (`<el-tag>`), but no line breaks found       vue/singleline-html-element-content-newline
+   30:55  warning  Expected 1 line break before closing tag (`</el-tag>`), but no line breaks found     vue/singleline-html-element-content-newline
+   33:37  warning  'width' should be on a new line                                                      vue/max-attributes-per-line
+   33:49  warning  'fixed' should be on a new line                                                      vue/max-attributes-per-line
+   35:29  warning  'type' should be on a new line                                                       vue/max-attributes-per-line
+   35:44  warning  'size' should be on a new line                                                       vue/max-attributes-per-line
+   35:57  warning  '@click' should be on a new line                                                     vue/max-attributes-per-line
+   35:88  warning  Expected 1 line break after opening tag (`<el-button>`), but no line breaks found    vue/singleline-html-element-content-newline
+   35:90  warning  Expected 1 line break before closing tag (`</el-button>`), but no line breaks found  vue/singleline-html-element-content-newline
+   36:50  warning  '@confirm' should be on a new line                                                   vue/max-attributes-per-line
+   38:33  warning  'type' should be on a new line                                                       vue/max-attributes-per-line
+   38:47  warning  'size' should be on a new line                                                       vue/max-attributes-per-line
+   38:60  warning  Expected 1 line break after opening tag (`<el-button>`), but no line breaks found    vue/singleline-html-element-content-newline
+   38:62  warning  Expected 1 line break before closing tag (`</el-button>`), but no line breaks found  vue/singleline-html-element-content-newline
+   45:45  warning  Expected 1 line break after opening tag (`<div>`), but no line breaks found          vue/singleline-html-element-content-newline
+   45:51  warning  Expected 1 line break before closing tag (`</div>`), but no line breaks found        vue/singleline-html-element-content-newline
+   46:38  warning  'stripe' should be on a new line                                                     vue/max-attributes-per-line
+   46:45  warning  'class' should be on a new line                                                      vue/max-attributes-per-line
+   47:47  warning  'label' should be on a new line                                                      vue/max-attributes-per-line
+   47:59  warning  'width' should be on a new line                                                      vue/max-attributes-per-line
+   48:42  warning  'label' should be on a new line                                                      vue/max-attributes-per-line
+   49:44  warning  'label' should be on a new line                                                      vue/max-attributes-per-line
+   50:44  warning  'label' should be on a new line                                                      vue/max-attributes-per-line
+   71:25  error    'reactive' is defined but never used. Allowed unused vars must match /^_/u           no-unused-vars
+  108:12  error    'error' is defined but never used                                                    no-unused-vars
+  162:12  error    'error' is defined but never used                                                    no-unused-vars
+  176:12  error    'error' is defined but never used                                                    no-unused-vars
+
+D:\project-management-platform\src\views\AITestCase\components\TestCaseEditDialog.vue
+  15:36  warning  'prop' should be on a new line                                                       vue/max-attributes-per-line
+  15:53  warning  ':rules' should be on a new line                                                     vue/max-attributes-per-line
+  16:52  warning  'placeholder' should be on a new line                                                vue/max-attributes-per-line
+  20:36  warning  'prop' should be on a new line                                                       vue/max-attributes-per-line
+  21:53  warning  'placeholder' should be on a new line                                                vue/max-attributes-per-line
+  21:75  warning  'style' should be on a new line                                                      vue/max-attributes-per-line
+  22:39  warning  'value' should be on a new line                                                      vue/max-attributes-per-line
+  23:39  warning  'value' should be on a new line                                                      vue/max-attributes-per-line
+  24:39  warning  'value' should be on a new line                                                      vue/max-attributes-per-line
+  25:39  warning  'value' should be on a new line                                                      vue/max-attributes-per-line
+  26:39  warning  'value' should be on a new line                                                      vue/max-attributes-per-line
+  34:38  warning  'prop' should be on a new line                                                       vue/max-attributes-per-line
+  35:56  warning  'type' should be on a new line                                                       vue/max-attributes-per-line
+  35:72  warning  ':rows' should be on a new line                                                      vue/max-attributes-per-line
+  35:82  warning  'placeholder' should be on a new line                                                vue/max-attributes-per-line
+  39:38  warning  'prop' should be on a new line                                                       vue/max-attributes-per-line
+  40:52  warning  'type' should be on a new line                                                       vue/max-attributes-per-line
+  40:68  warning  ':rows' should be on a new line                                                      vue/max-attributes-per-line
+  40:78  warning  'placeholder' should be on a new line                                                vue/max-attributes-per-line
+  47:37  warning  'prop' should be on a new line                                                       vue/max-attributes-per-line
+  48:52  warning  'placeholder' should be on a new line                                                vue/max-attributes-per-line
+  49:37  warning  'value' should be on a new line                                                      vue/max-attributes-per-line
+  50:37  warning  'value' should be on a new line                                                      vue/max-attributes-per-line
+  51:37  warning  'value' should be on a new line                                                      vue/max-attributes-per-line
+  58:76  warning  Expected 1 line break after opening tag (`<div>`), but no line breaks found          vue/singleline-html-element-content-newline
+  58:80  warning  Expected 1 line break before closing tag (`</div>`), but no line breaks found        vue/singleline-html-element-content-newline
+  59:40  warning  'border' should be on a new line                                                     vue/max-attributes-per-line
+  59:47  warning  'size' should be on a new line                                                       vue/max-attributes-per-line
+  59:60  warning  'style' should be on a new line                                                      vue/max-attributes-per-line
+  60:37  warning  'width' should be on a new line                                                      vue/max-attributes-per-line
+  60:48  warning  'align' should be on a new line                                                      vue/max-attributes-per-line
+  61:43  warning  Expected 1 line break after opening tag (`<template>`), but no line breaks found     vue/singleline-html-element-content-newline
+  61:59  warning  Expected 1 line break before closing tag (`</template>`), but no line breaks found   vue/singleline-html-element-content-newline
+  63:39  warning  'min-width' should be on a new line                                                  vue/max-attributes-per-line
+  65:44  warning  'type' should be on a new line                                                       vue/max-attributes-per-line
+  65:60  warning  'autosize' should be on a new line                                                   vue/max-attributes-per-line
+  68:39  warning  'min-width' should be on a new line                                                  vue/max-attributes-per-line
+  70:46  warning  'type' should be on a new line                                                       vue/max-attributes-per-line
+  70:62  warning  'autosize' should be on a new line                                                   vue/max-attributes-per-line
+  73:37  warning  'width' should be on a new line                                                      vue/max-attributes-per-line
+  73:48  warning  'align' should be on a new line                                                      vue/max-attributes-per-line
+  75:38  warning  'plain' should be on a new line                                                      vue/max-attributes-per-line
+  75:44  warning  'icon' should be on a new line                                                       vue/max-attributes-per-line
+  75:58  warning  'circle' should be on a new line                                                     vue/max-attributes-per-line
+  75:65  warning  'size' should be on a new line                                                       vue/max-attributes-per-line
+  75:78  warning  '@click' should be on a new line                                                     vue/max-attributes-per-line
+  80:35  warning  'plain' should be on a new line                                                      vue/max-attributes-per-line
+  80:41  warning  'size' should be on a new line                                                       vue/max-attributes-per-line
+  80:54  warning  '@click' should be on a new line                                                     vue/max-attributes-per-line
+  80:71  warning  Expected 1 line break after opening tag (`<el-button>`), but no line breaks found    vue/singleline-html-element-content-newline
+  80:75  warning  Expected 1 line break before closing tag (`</el-button>`), but no line breaks found  vue/singleline-html-element-content-newline
+  81:13  warning  Expected 1 line break before closing tag (`</el-form>`), but 2 line breaks found     vue/multiline-html-element-content-newline
+  86:43  warning  Expected 1 line break after opening tag (`<el-button>`), but no line breaks found    vue/singleline-html-element-content-newline
+  86:45  warning  Expected 1 line break before closing tag (`</el-button>`), but no line breaks found  vue/singleline-html-element-content-newline
+  87:33  warning  '@click' should be on a new line                                                     vue/max-attributes-per-line
+  87:56  warning  Expected 1 line break after opening tag (`<el-button>`), but no line breaks found    vue/singleline-html-element-content-newline
+  87:58  warning  Expected 1 line break before closing tag (`</el-button>`), but no line breaks found  vue/singleline-html-element-content-newline
+
+D:\project-management-platform\src\views\AITestCase\components\TestCaseTodoCard.vue
+  13:30  warning  'type' should be on a new line                                                     vue/max-attributes-per-line
+  13:45  warning  'class' should be on a new line                                                    vue/max-attributes-per-line
+  13:62  warning  Expected 1 line break after opening tag (`<el-tag>`), but no line breaks found     vue/singleline-html-element-content-newline
+  13:87  warning  Expected 1 line break before closing tag (`</el-tag>`), but no line breaks found   vue/singleline-html-element-content-newline
+  14:33  warning  '@click' should be on a new line                                                   vue/max-attributes-per-line
+  27:35  warning  'class' should be on a new line                                                    vue/max-attributes-per-line
+  34:23  warning  'type' should be on a new line                                                     vue/max-attributes-per-line
+  34:38  warning  'size' should be on a new line                                                     vue/max-attributes-per-line
+  34:51  warning  '@click' should be on a new line                                                   vue/max-attributes-per-line
+  38:25  warning  'size' should be on a new line                                                     vue/max-attributes-per-line
+  38:38  warning  '@click' should be on a new line                                                   vue/max-attributes-per-line
+  41:33  warning  'type' should be on a new line                                                     vue/max-attributes-per-line
+  41:48  warning  ':loading' should be on a new line                                                 vue/max-attributes-per-line
+  41:67  warning  '@click' should be on a new line                                                   vue/max-attributes-per-line
+  42:47  warning  Expected 1 line break after opening tag (`<el-icon>`), but no line breaks found    vue/singleline-html-element-content-newline
+  42:60  warning  Expected 1 line break before closing tag (`</el-icon>`), but no line breaks found  vue/singleline-html-element-content-newline
+  44:33  warning  '@click' should be on a new line                                                   vue/max-attributes-per-line
+  45:47  warning  Expected 1 line break after opening tag (`<el-icon>`), but no line breaks found    vue/singleline-html-element-content-newline
+  45:59  warning  Expected 1 line break before closing tag (`</el-icon>`), but no line breaks found  vue/singleline-html-element-content-newline
+
+D:\project-management-platform\src\views\AITestCase\components\TestPointEditDialog.vue
+  15:36  warning  'prop' should be on a new line                                                       vue/max-attributes-per-line
+  15:48  warning  ':rules' should be on a new line                                                     vue/max-attributes-per-line
+  16:47  warning  'placeholder' should be on a new line                                                vue/max-attributes-per-line
+  20:36  warning  'prop' should be on a new line                                                       vue/max-attributes-per-line
+  21:52  warning  'placeholder' should be on a new line                                                vue/max-attributes-per-line
+  21:72  warning  'style' should be on a new line                                                      vue/max-attributes-per-line
+  22:39  warning  'value' should be on a new line                                                      vue/max-attributes-per-line
+  23:39  warning  'value' should be on a new line                                                      vue/max-attributes-per-line
+  24:40  warning  'value' should be on a new line                                                      vue/max-attributes-per-line
+  25:39  warning  'value' should be on a new line                                                      vue/max-attributes-per-line
+  26:39  warning  'value' should be on a new line                                                      vue/max-attributes-per-line
+  27:39  warning  'value' should be on a new line                                                      vue/max-attributes-per-line
+  35:36  warning  'prop' should be on a new line                                                       vue/max-attributes-per-line
+  36:49  warning  'placeholder' should be on a new line                                                vue/max-attributes-per-line
+  40:37  warning  'prop' should be on a new line                                                       vue/max-attributes-per-line
+  41:52  warning  'placeholder' should be on a new line                                                vue/max-attributes-per-line
+  42:37  warning  'value' should be on a new line                                                      vue/max-attributes-per-line
+  43:37  warning  'value' should be on a new line                                                      vue/max-attributes-per-line
+  44:37  warning  'value' should be on a new line                                                      vue/max-attributes-per-line
+  50:32  warning  'prop' should be on a new line                                                       vue/max-attributes-per-line
+  51:50  warning  'type' should be on a new line                                                       vue/max-attributes-per-line
+  51:66  warning  ':rows' should be on a new line                                                      vue/max-attributes-per-line
+  51:76  warning  'placeholder' should be on a new line                                                vue/max-attributes-per-line
+  55:59  warning  ':key' should be on a new line                                                       vue/max-attributes-per-line
+  55:72  warning  'style' should be on a new line                                                      vue/max-attributes-per-line
+  56:57  warning  'placeholder' should be on a new line                                                vue/max-attributes-per-line
+  57:36  warning  'plain' should be on a new line                                                      vue/max-attributes-per-line
+  57:42  warning  'icon' should be on a new line                                                       vue/max-attributes-per-line
+  57:56  warning  'circle' should be on a new line                                                     vue/max-attributes-per-line
+  57:63  warning  '@click' should be on a new line                                                     vue/max-attributes-per-line
+  59:35  warning  'plain' should be on a new line                                                      vue/max-attributes-per-line
+  59:41  warning  'size' should be on a new line                                                       vue/max-attributes-per-line
+  59:54  warning  '@click' should be on a new line                                                     vue/max-attributes-per-line
+  59:75  warning  Expected 1 line break after opening tag (`<el-button>`), but no line breaks found    vue/singleline-html-element-content-newline
+  59:79  warning  Expected 1 line break before closing tag (`</el-button>`), but no line breaks found  vue/singleline-html-element-content-newline
+  64:43  warning  Expected 1 line break after opening tag (`<el-button>`), but no line breaks found    vue/singleline-html-element-content-newline
+  64:45  warning  Expected 1 line break before closing tag (`</el-button>`), but no line breaks found  vue/singleline-html-element-content-newline
+  65:33  warning  '@click' should be on a new line                                                     vue/max-attributes-per-line
+  65:56  warning  Expected 1 line break after opening tag (`<el-button>`), but no line breaks found    vue/singleline-html-element-content-newline
+  65:58  warning  Expected 1 line break before closing tag (`</el-button>`), but no line breaks found  vue/singleline-html-element-content-newline
+
+D:\project-management-platform\src\views\AITestCase\components\TestPointTodoCard.vue
+  20:30  warning  'type' should be on a new line                                                    vue/max-attributes-per-line
+  20:42  warning  'class' should be on a new line                                                   vue/max-attributes-per-line
+  20:59  warning  Expected 1 line break after opening tag (`<el-tag>`), but no line breaks found    vue/singleline-html-element-content-newline
+  20:87  warning  Expected 1 line break before closing tag (`</el-tag>`), but no line breaks found  vue/singleline-html-element-content-newline
+  21:33  warning  '@click' should be on a new line                                                  vue/max-attributes-per-line
+  34:37  warning  'class' should be on a new line                                                   vue/max-attributes-per-line
+  41:23  warning  'type' should be on a new line                                                    vue/max-attributes-per-line
+  41:38  warning  'size' should be on a new line                                                    vue/max-attributes-per-line
+  41:51  warning  '@click' should be on a new line                                                  vue/max-attributes-per-line
+  45:25  warning  'size' should be on a new line                                                    vue/max-attributes-per-line
+  45:38  warning  '@click' should be on a new line                                                  vue/max-attributes-per-line
+  48:33  warning  'type' should be on a new line                                                    vue/max-attributes-per-line
+  48:48  warning  ':loading' should be on a new line                                                vue/max-attributes-per-line
+  48:67  warning  '@click' should be on a new line                                                  vue/max-attributes-per-line
+
+D:\project-management-platform\src\views\AutomationPlatform\WebAutomation\components\LogViewer.vue
+  101:19  warning  'v-html' directive can lead to XSS attack  vue/no-v-html
+  140:21  warning  'v-html' directive can lead to XSS attack  vue/no-v-html
+  170:19  warning  'v-html' directive can lead to XSS attack  vue/no-v-html
+
+D:\project-management-platform\src\views\ProjectMgt\components\ProjectDetailDrawer.vue
+  113:21  warning  'v-html' directive can lead to XSS attack  vue/no-v-html
+  214:25  warning  'v-html' directive can lead to XSS attack  vue/no-v-html
+
+D:\project-management-platform\src\views\QualityMgt\components\DefectDrawer.vue
+   471:23  warning  'v-html' directive can lead to XSS attack           vue/no-v-html
+   573:27  warning  'v-html' directive can lead to XSS attack           vue/no-v-html
+  1097:3   warning  Prop 'defectData' requires default value to be set  vue/require-default-prop
+
+D:\project-management-platform\src\views\TestMgt\TestCaseView.vue
+   922:25  warning  'v-html' directive can lead to XSS attack  vue/no-v-html
+  1199:23  warning  'v-html' directive can lead to XSS attack  vue/no-v-html
+  1208:23  warning  'v-html' directive can lead to XSS attack  vue/no-v-html
+  1217:23  warning  'v-html' directive can lead to XSS attack  vue/no-v-html
+  1252:27  warning  'v-html' directive can lead to XSS attack  vue/no-v-html
+
+鉁?245 problems (4 errors, 241 warnings)
+  0 errors and 163 warnings potentially fixable with the `--fix` option.
+

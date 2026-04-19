@@ -403,19 +403,6 @@ function handleQuery() {
   getList()
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
-  queryParams.value = {
-    page: 1,
-    page_size: 10,
-    notice_title: undefined,
-    create_by: undefined,
-    status: undefined,
-    notice_type: undefined
-  }
-  handleQuery()
-}
-
 /** 新增按钮操作 */
 function handleAdd() {
   reset()
@@ -438,13 +425,13 @@ function submitForm() {
   noticeRef.value.validate(valid => {
     if (valid) {
       if (form.value.notice_id != undefined) {
-        updateNotice(form.value).then(response => {
+        updateNotice(form.value).then(_response => {
           ElMessage.success("修改成功")
           open.value = false
           getList()
         })
       } else {
-        createNotice(form.value).then(response => {
+        createNotice(form.value).then(_response => {
           ElMessage.success("新增成功")
           open.value = false
           getList()

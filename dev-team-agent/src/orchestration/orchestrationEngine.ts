@@ -5,6 +5,7 @@ import type {
   WorkflowRunResult,
 } from '../config/types.js';
 import type { WorkflowNodeEventReporter } from '../mcp/workflowEngine.js';
+import type { RoleMatchResult } from '../providers/roleMatcher.js';
 import { WorkflowEngine } from '../mcp/workflowEngine.js';
 import { AIManagerService, type IntentAnalysisResult } from './aiManagerService.js';
 import { DynamicWorkflowBuilder } from './dynamicWorkflowBuilder.js';
@@ -125,9 +126,10 @@ export class OrchestrationEngine {
       }
 
       /* 动态生成工作流 */
+      const resolvedMatches = this.resolveExecutableMatches(analysisResult);
       workflow = this.dynamicBuilder.buildWorkflow(
         analysisResult.plan,
-        analysisResult.matchedRoles,
+        resolvedMatches,
         context.goal,
       );
 
@@ -183,12 +185,58 @@ export class OrchestrationEngine {
       this.managerRoleId,
     );
 
+    const resolvedMatches = this.resolveExecutableMatches(plan);
     const workflow = this.dynamicBuilder.buildWorkflow(
       plan.plan,
-      plan.matchedRoles,
+      resolvedMatches,
       userGoal,
     );
 
     return { plan, workflow };
+  }
+
+  /**
+   * 把 AI Manager 的降级策略真正映射为可执行角色分配。
+   *
+   * Args:
+   * analysisResult: AI Manager 分析结果。
+   *
+   * Returns:
+   * 返回可直接用于构建工作流的角色匹配结果。
+   */
+  private resolveExecutableMatches(
+    analysisResult: IntentAnalysisResult,
+  ): Map<number, RoleMatchResult | undefined> {
+    const resolved = new Map<number, RoleMatchResult | undefined>(
+      analysisResult.matchedRoles,
+    );
+    const managerRole = this.availableRoles.find(
+      (item) => item.id === this.managerRoleId,
+    );
+
+    if (!managerRole) {
+      return resolved;
+    }
+
+    for (const missing of analysisResult.missingCapabilities) {
+      if (missing.fallbackStrategy !== 'self-handle') {
+        continue;
+      }
+
+      const stepIndex = analysisResult.plan.steps.findIndex(
+        (step) => step.order === missing.stepOrder,
+      );
+      if (stepIndex < 0 || resolved.get(stepIndex)) {
+        continue;
+      }
+
+      resolved.set(stepIndex, {
+        role: managerRole,
+        score: 0,
+        reason: `AI Manager 接管缺失能力：${missing.fallbackMessage}`,
+      });
+    }
+
+    return resolved;
   }
 }

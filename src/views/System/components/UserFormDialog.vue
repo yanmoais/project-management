@@ -198,14 +198,13 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, nextTick, getCurrentInstance } from 'vue'
+import { ref, reactive, computed, nextTick } from 'vue'
 import { getUser, createUser, updateUser } from "@/api/SystemManager/UserView";
 import { getDeptList } from "@/api/SystemManager/DeptView";
 import { getPostList } from "@/api/SystemManager/PostView";
 import { getRoleList } from "@/api/SystemManager/RoleView";
 import { ElMessage } from 'element-plus';
 
-const { proxy } = getCurrentInstance() || { proxy: null };
 const emit = defineEmits(['success']);
 
 const visible = ref(false);
@@ -333,13 +332,13 @@ const submitForm = () => {
   formRef.value.validate(valid => {
     if (valid) {
       if (form.user_id !== undefined) {
-        updateUser(form).then(response => {
+        updateUser(form).then(_response => {
           ElMessage.success("修改成功");
           visible.value = false;
           emit("success");
         });
       } else {
-        createUser(form).then(response => {
+        createUser(form).then(_response => {
           ElMessage.success("新增成功");
           visible.value = false;
           emit("success");

@@ -48,7 +48,7 @@
 </template>
 
 <script setup>
-import { ref, watch, computed, onMounted } from 'vue'
+import { ref, watch, computed } from 'vue'
 import { getRequirementList, getSubRequirementList } from '@/api/RequirementMgt/RequirementMgtView'
 import { useWorkflowStatus } from '@/composables/useWorkflowStatus'
 import {

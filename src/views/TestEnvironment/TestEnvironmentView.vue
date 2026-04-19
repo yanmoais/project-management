@@ -683,8 +683,8 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, computed, watch } from 'vue'
-import { Search, Plus, CopyDocument, Refresh, Menu, Briefcase, Monitor, CircleCheck, DataLine, CirclePlus, Filter, Download } from '@element-plus/icons-vue'
+import { ref, reactive, onMounted, computed } from 'vue'
+import { Plus, CopyDocument, Refresh, Menu, Monitor, CircleCheck, DataLine, CirclePlus, Filter, Download } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useTestEnvironmentViewStore } from '@/store/TestEnvironment/TestEnvironmentView'
 import { useUserStore } from '@/store/Auth/user'
@@ -854,7 +854,7 @@ const handleHistory = async (row) => {
     } else {
         historyLogs.value = []
     }
-  } catch (e) {
+  } catch {
     ElMessage.error('获取历史记录失败')
     historyLogs.value = []
   } finally {
@@ -874,7 +874,7 @@ const handleDelete = (row) => {
       handleQuery()
       fetchProjectNames() // 删除可能导致项目列表变化
       fetchStatistics()
-    } catch (error) {
+    } catch {
       ElMessage.error('删除失败')
     }
   })
@@ -897,7 +897,7 @@ const submitForm = () => {
         handleQuery()
         fetchProjectNames() // 新增/修改可能影响项目列表
         fetchStatistics()
-      } catch (error) {
+      } catch {
         ElMessage.error('操作失败')
       }
     }

@@ -99,7 +99,7 @@
 import { ref, watch } from 'vue'
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
-import { Search, Refresh, View } from '@element-plus/icons-vue'
+import { Refresh } from '@element-plus/icons-vue'
 import LogViewer from './LogViewer.vue'
 import { getStatusType } from '@/utils/format'
 import CommonPagination from '@/components/CommonPagination.vue'

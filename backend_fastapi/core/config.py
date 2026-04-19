@@ -12,7 +12,7 @@
 """
 
 import logging
-from typing import Dict
+from typing import Any, Dict
 
 from pydantic_settings import BaseSettings
 
@@ -66,14 +66,56 @@ class Settings(BaseSettings):
     FEISHU_APP_ID: str = ""
     FEISHU_APP_SECRET: str = ""
 
-    # ── Dify AI 平台配置（Apollo Key 对应注入）────────────────────
-    DIFY_BASE_URL: str = "http://localhost/v1"
+    # ── Dify AI 平台配置（已弃用，保留仅为历史数据兼容）────────────
+    # 注意：当前主引擎已切换至 LangGraph + Ofox，以下配置不再用于生产流程
+    DIFY_BASE_URL: str = ""
     DIFY_API_KEY: str = ""
     DIFY_DATASET_REQUIREMENT: str = ""
     DIFY_DATASET_API_DOC: str = ""
     DIFY_DATASET_TEST_CASE: str = ""
     DIFY_DATASET_DEFECT: str = ""
     DIFY_DATASET_STANDARD: str = ""
+
+    # ── AI 引擎切换配置 ───────────────────────────────────────────
+    AI_ENGINE_TYPE: str = "langgraph"
+
+    # ── LangGraph 编排配置 ────────────────────────────────────────
+    LANGGRAPH_CHECKPOINT_TYPE: str = "sqlite"
+    LANGGRAPH_CHECKPOINT_URI: str = "data/checkpoints.db"
+    LANGGRAPH_DURABILITY_MODE: str = "sync"
+
+    # ── LLM 与向量检索配置 ───────────────────────────────────────
+    LLM_PROVIDER: str = "ofox"
+    LLM_API_KEY: str = ""
+    LLM_API_BASE: str = "https://api.ofox.ai/v1"
+    LLM_MODEL_NAME: str = "openai/gpt-5.4-nano"
+    LLM_TEMPERATURE: float = 0.3
+    LLM_MAX_TOKENS: int = 8192
+    LLM_PROVIDER_ROUTING: str = ""
+    LLM_FALLBACK_MODELS: str = ""
+    LLM_MODELS_META: str = ""  # Apollo 动态注入的模型元信息（JSON 数组格式）
+    LLM_REQUEST_TIMEOUT: int = 60
+
+    # ── 自定义模型加密密钥（Apollo 注入，AES-256-GCM 加密用户 API Key）──
+    CUSTOM_MODEL_ENCRYPT_KEY: str = ""
+    EMBEDDING_MODEL: str = "openai/text-embedding-3-small"
+    VECTOR_STORE_TYPE: str = "chroma"
+    CHROMA_PERSIST_DIR: str = "data/chroma"
+    PGVECTOR_CONNECTION_STRING: str = ""
+
+    # ── RAG 检索配置 ─────────────────────────────────────────────
+    RAG_TOP_K: int = 6
+    RAG_CHUNK_SIZE: int = 900
+    RAG_CHUNK_OVERLAP: int = 120
+    RAG_MAX_CONTEXT_CHARS: int = 4000
+
+    # ── 上下文治理配置 ───────────────────────────────────────────
+    CONTEXT_BUDGET_HOT: float = 0.35
+    CONTEXT_BUDGET_WARM: float = 0.20
+    CONTEXT_BUDGET_COLD: float = 0.15
+    CONTEXT_BUDGET_RESERVE: float = 0.30
+    CONTEXT_COMPRESS_THRESHOLD: float = 0.70
+    CONTEXT_FALLBACK_THRESHOLD: float = 0.85
 
     # ── Celery 配置 ──────────────────────────────────────────────
     CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP: bool = True
@@ -176,10 +218,93 @@ _APOLLO_INJECTABLE_FIELDS = [
     "DIFY_DATASET_TEST_CASE",
     "DIFY_DATASET_DEFECT",
     "DIFY_DATASET_STANDARD",
+    "AI_ENGINE_TYPE",
+    "LANGGRAPH_CHECKPOINT_TYPE",
+    "LANGGRAPH_CHECKPOINT_URI",
+    "LANGGRAPH_DURABILITY_MODE",
+    "LLM_PROVIDER",
+    "LLM_API_KEY",
+    "LLM_API_BASE",
+    "LLM_MODEL_NAME",
+    "LLM_TEMPERATURE",
+    "LLM_MAX_TOKENS",
+    "LLM_PROVIDER_ROUTING",
+    "LLM_FALLBACK_MODELS",
+    "LLM_MODELS_META",
+    "LLM_REQUEST_TIMEOUT",
+    "CUSTOM_MODEL_ENCRYPT_KEY",
+    "EMBEDDING_MODEL",
+    "VECTOR_STORE_TYPE",
+    "CHROMA_PERSIST_DIR",
+    "PGVECTOR_CONNECTION_STRING",
+    "RAG_TOP_K",
+    "RAG_CHUNK_SIZE",
+    "RAG_CHUNK_OVERLAP",
+    "RAG_MAX_CONTEXT_CHARS",
+    "CONTEXT_BUDGET_HOT",
+    "CONTEXT_BUDGET_WARM",
+    "CONTEXT_BUDGET_COLD",
+    "CONTEXT_BUDGET_RESERVE",
+    "CONTEXT_COMPRESS_THRESHOLD",
+    "CONTEXT_FALLBACK_THRESHOLD",
 ]
 
 # 整数类型字段（Apollo 返回字符串，需转换）
-_INT_FIELDS = {"DB_PORT", "REDIS_PORT"}
+_INT_FIELDS = {
+    "DB_PORT",
+    "REDIS_PORT",
+    "LLM_MAX_TOKENS",
+    "LLM_REQUEST_TIMEOUT",
+    "RAG_TOP_K",
+    "RAG_CHUNK_SIZE",
+    "RAG_CHUNK_OVERLAP",
+    "RAG_MAX_CONTEXT_CHARS",
+}
+
+# 浮点类型字段（Apollo 返回字符串，需转换）
+_FLOAT_FIELDS = {
+    "LLM_TEMPERATURE",
+    "CONTEXT_BUDGET_HOT",
+    "CONTEXT_BUDGET_WARM",
+    "CONTEXT_BUDGET_COLD",
+    "CONTEXT_BUDGET_RESERVE",
+    "CONTEXT_COMPRESS_THRESHOLD",
+    "CONTEXT_FALLBACK_THRESHOLD",
+}
+
+
+def _get_setting_default_value(field: str) -> Any:
+    """
+    获取配置字段的默认值
+    参数：
+        field (str): 配置字段名
+    返回：
+        Any: 字段默认值
+    """
+    model_field = Settings.model_fields.get(field)
+    if model_field is None:
+        return None
+    if model_field.default_factory is not None:
+        return model_field.default_factory()
+    return model_field.default
+
+
+def _convert_apollo_value(field: str, value: Any) -> Any:
+    """
+    将 Apollo 原始配置值转换为目标类型
+    参数：
+        field (str): 配置字段名
+        value (Any): Apollo 原始值
+    返回：
+        Any: 转换后的配置值
+    """
+    if value in (None, ""):
+        return _get_setting_default_value(field)
+    if field in _INT_FIELDS:
+        return int(value)
+    if field in _FLOAT_FIELDS:
+        return float(value)
+    return value
 
 
 def _apply_apollo_configs(apollo_configs: Dict[str, str]) -> None:
@@ -191,9 +316,14 @@ def _apply_apollo_configs(apollo_configs: Dict[str, str]) -> None:
         None
     """
     for field in _APOLLO_INJECTABLE_FIELDS:
-        val = apollo_configs.get(field, "")
-        if val:
-            setattr(settings, field, int(val) if field in _INT_FIELDS else val)
+        if field not in apollo_configs:
+            continue
+
+        try:
+            setattr(settings, field, _convert_apollo_value(field, apollo_configs.get(field)))
+        except (TypeError, ValueError):
+            logger.warning("Apollo 配置字段 %s 的值非法，已回退默认值", field)
+            setattr(settings, field, _get_setting_default_value(field))
 
 
 # ─────────────────────────────────────────────────────────────

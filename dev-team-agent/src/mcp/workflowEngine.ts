@@ -56,6 +56,10 @@ interface NodeExecutionResult {
 interface WorkflowNodeEventContext {
   roleId?: string;
   roleName?: string;
+  routingMode?: string;
+  executionPoolId?: string;
+  executionPoolName?: string;
+  routeReason?: string;
   providerId?: string;
   providerName?: string;
   modelId?: string;
@@ -129,6 +133,10 @@ export interface WorkflowNodeEvent {
   conditions?: WorkflowCondition[];
   roleId?: string;
   roleName?: string;
+  routingMode?: string;
+  executionPoolId?: string;
+  executionPoolName?: string;
+  routeReason?: string;
   providerId?: string;
   providerName?: string;
   modelId?: string;
@@ -560,33 +568,30 @@ export class WorkflowEngine {
     const role = this.requireRole(node.roleId);
     const streamId = this.buildRoleStreamId(workflow.id, node.id, role.id);
     const eventContext = this.resolveNodeEventContext(node, role);
-
-    await reporter?.({
-      type: 'model-call-started',
-      workflowId: workflow.id,
-      workflowName: workflow.name,
-      nodeId: node.id,
-      nodeName: node.name,
-      summary: '已进入模型调用阶段。',
-      ...eventContext,
-      streamId,
-    });
+    const resolvedContextRef: { current?: WorkflowNodeEventContext } = {};
+    const contextBlocks = this.buildNodeContextBlocks(
+      workflow,
+      node,
+      goal,
+      artifacts,
+    );
 
     try {
       const result = await this.llmClient.executeRole(
         role.id,
         `请围绕当前目标完成节点任务：${goal}`,
-        this.toContextBlocks(artifacts),
-        this.createRoleExecutionHooks(node, workflow, role, reporter),
+        contextBlocks,
+        this.createRoleExecutionHooks(
+          node,
+          workflow,
+          role,
+          reporter,
+          resolvedContextRef,
+        ),
       );
       const completedContext: WorkflowNodeEventContext = {
-        roleId: result.role.id,
-        roleName: result.role.name,
-        providerId: result.provider.id,
-        providerName: result.provider.name,
-        modelId: result.modelId,
+        ...this.buildRoleExecutionEventContext(result, streamId),
         outputPreview: this.buildOutputPreview(result.content),
-        streamId,
       };
 
       await reporter?.({
@@ -613,7 +618,7 @@ export class WorkflowEngine {
         nodeId: node.id,
         nodeName: node.name,
         summary: error instanceof Error ? error.message : '模型调用失败。',
-        ...eventContext,
+        ...(resolvedContextRef.current ?? eventContext ?? {}),
         streamId,
       });
       throw error;
@@ -639,20 +644,15 @@ export class WorkflowEngine {
     reporter?: WorkflowNodeEventReporter,
   ): Promise<NodeExecutionResult> {
     const role = this.requireRole(node.roleId);
-    const contextBlocks = this.toContextBlocks(artifacts);
+    const contextBlocks = this.buildNodeContextBlocks(
+      workflow,
+      node,
+      goal,
+      artifacts,
+    );
     const streamId = this.buildRoleStreamId(workflow.id, node.id, role.id);
     const eventContext = this.resolveNodeEventContext(node, role);
-
-    await reporter?.({
-      type: 'model-call-started',
-      workflowId: workflow.id,
-      workflowName: workflow.name,
-      nodeId: node.id,
-      nodeName: node.name,
-      summary: '已进入审查模型调用阶段。',
-      ...eventContext,
-      streamId,
-    });
+    const resolvedContextRef: { current?: WorkflowNodeEventContext } = {};
 
     try {
       const result = await this.llmClient.executeRole(
@@ -661,7 +661,13 @@ export class WorkflowEngine {
           '请严格返回 JSON，对象格式为：' +
           '{"decision":"approved|changes_requested","summary":"简短结论","issues":["问题1","问题2"]}',
         contextBlocks,
-        this.createRoleExecutionHooks(node, workflow, role, reporter),
+        this.createRoleExecutionHooks(
+          node,
+          workflow,
+          role,
+          reporter,
+          resolvedContextRef,
+        ),
       );
       const review = this.parseReviewResult(result.content);
       const conditions: WorkflowCondition[] =
@@ -669,13 +675,8 @@ export class WorkflowEngine {
           ? ['success', 'approved']
           : ['issues-found'];
       const completedContext: WorkflowNodeEventContext = {
-        roleId: result.role.id,
-        roleName: result.role.name,
-        providerId: result.provider.id,
-        providerName: result.provider.name,
-        modelId: result.modelId,
+        ...this.buildRoleExecutionEventContext(result, streamId),
         outputPreview: this.buildOutputPreview(review.summary),
-        streamId,
       };
 
       await reporter?.({
@@ -717,7 +718,7 @@ export class WorkflowEngine {
         nodeId: node.id,
         nodeName: node.name,
         summary: error instanceof Error ? error.message : '审查模型调用失败。',
-        ...eventContext,
+        ...(resolvedContextRef.current ?? eventContext ?? {}),
         streamId,
       });
       throw error;
@@ -745,33 +746,30 @@ export class WorkflowEngine {
     const role = this.requireRole(node.roleId);
     const streamId = this.buildRoleStreamId(workflow.id, node.id, role.id);
     const eventContext = this.resolveNodeEventContext(node, role);
-
-    await reporter?.({
-      type: 'model-call-started',
-      workflowId: workflow.id,
-      workflowName: workflow.name,
-      nodeId: node.id,
-      nodeName: node.name,
-      summary: '已进入修复模型调用阶段。',
-      ...eventContext,
-      streamId,
-    });
+    const resolvedContextRef: { current?: WorkflowNodeEventContext } = {};
+    const contextBlocks = this.buildNodeContextBlocks(
+      workflow,
+      node,
+      goal,
+      artifacts,
+    );
 
     try {
       const result = await this.llmClient.executeRole(
         role.id,
         `请基于当前目标执行定向修复。目标：${goal}`,
-        this.toContextBlocks(artifacts),
-        this.createRoleExecutionHooks(node, workflow, role, reporter),
+        contextBlocks,
+        this.createRoleExecutionHooks(
+          node,
+          workflow,
+          role,
+          reporter,
+          resolvedContextRef,
+        ),
       );
       const completedContext: WorkflowNodeEventContext = {
-        roleId: result.role.id,
-        roleName: result.role.name,
-        providerId: result.provider.id,
-        providerName: result.provider.name,
-        modelId: result.modelId,
+        ...this.buildRoleExecutionEventContext(result, streamId),
         outputPreview: this.buildOutputPreview(result.content),
-        streamId,
       };
 
       await reporter?.({
@@ -798,7 +796,7 @@ export class WorkflowEngine {
         nodeId: node.id,
         nodeName: node.name,
         summary: error instanceof Error ? error.message : '修复模型调用失败。',
-        ...eventContext,
+        ...(resolvedContextRef.current ?? eventContext ?? {}),
         streamId,
       });
       throw error;
@@ -833,13 +831,51 @@ export class WorkflowEngine {
     );
     const routeMode =
       (role as RoleDefinition & { routingMode?: string }).routingMode ?? 'fixed';
+    const executionPoolId =
+      routeMode === 'pool'
+        ? (role as RoleDefinition & { executionPoolId?: string }).executionPoolId
+        : undefined;
+    const executionPoolName = executionPoolId
+      ? this.payload.settings.executionPools.find((item) => item.id === executionPoolId)?.name
+      : undefined;
 
     return {
       roleId: role.id,
       roleName: role.name,
+      routingMode: routeMode,
+      executionPoolId,
+      executionPoolName,
       providerId: routeMode === 'pool' ? undefined : provider?.id,
       providerName: routeMode === 'pool' ? undefined : provider?.name,
       modelId: routeMode === 'pool' ? undefined : role.modelId || undefined,
+    };
+  }
+
+  /**
+   * 根据角色执行结果构造事件上下文。
+   *
+   * Args:
+   * result: 角色执行结果。
+   * streamId: 流式会话标识。
+   *
+   * Returns:
+   * 返回包含真实路由结果的事件上下文。
+   */
+  private buildRoleExecutionEventContext(
+    result: RoleExecutionResult,
+    streamId: string,
+  ): WorkflowNodeEventContext {
+    return {
+      roleId: result.role.id,
+      roleName: result.role.name,
+      routingMode: result.routingMode,
+      executionPoolId: result.executionPoolId,
+      executionPoolName: result.executionPoolName,
+      routeReason: result.routeReason,
+      providerId: result.provider.id,
+      providerName: result.provider.name,
+      modelId: result.modelId,
+      streamId,
     };
   }
 
@@ -878,6 +914,7 @@ export class WorkflowEngine {
     workflow: WorkflowDefinition,
     role: RoleDefinition,
     reporter?: WorkflowNodeEventReporter,
+    contextRef?: { current?: WorkflowNodeEventContext },
   ): RoleExecutionHooks | undefined {
     if (!reporter) {
       return undefined;
@@ -890,12 +927,47 @@ export class WorkflowEngine {
     let lastDeltaReportChunkIndex = 0;
 
     return {
-      onRequest: async ({ systemPrompt, userPrompt, provider, modelId, supportsStreaming }) => {
+      onRequest: async ({
+        systemPrompt,
+        userPrompt,
+        provider,
+        modelId,
+        supportsStreaming,
+        routingMode,
+        executionPoolId,
+        executionPoolName,
+        routeReason,
+      }) => {
         const promptDetail = this.buildPromptDetail(
           systemPrompt,
           userPrompt,
           supportsStreaming,
         );
+        const resolvedContext: WorkflowNodeEventContext = {
+          ...(baseContext ?? {}),
+          routingMode,
+          executionPoolId,
+          executionPoolName,
+          routeReason,
+          providerId: provider.id,
+          providerName: provider.name,
+          modelId,
+          streamId,
+        };
+        if (contextRef) {
+          contextRef.current = resolvedContext;
+        }
+
+        await reporter({
+          type: 'model-call-started',
+          workflowId: workflow.id,
+          workflowName: workflow.name,
+          nodeId: node.id,
+          nodeName: node.name,
+          summary: `已解析执行目标：${provider.name} / ${modelId}\n路由：${routeReason}`,
+          ...resolvedContext,
+        });
+
         await reporter({
           type: 'model-call-prompt',
           workflowId: workflow.id,
@@ -903,12 +975,8 @@ export class WorkflowEngine {
           nodeId: node.id,
           nodeName: node.name,
           summary: promptDetail,
-          ...baseContext,
-          providerId: provider.id,
-          providerName: provider.name,
-          modelId,
+          ...resolvedContext,
           promptPreview: this.buildPromptPreview(systemPrompt, userPrompt),
-          streamId,
         });
       },
       onDelta: async ({ text, accumulatedText, chunkIndex, provider, modelId }) => {
@@ -929,6 +997,14 @@ export class WorkflowEngine {
           return;
         }
 
+        const resolvedContext: WorkflowNodeEventContext = {
+          ...(contextRef?.current ?? baseContext ?? {}),
+          providerId: provider.id,
+          providerName: provider.name,
+          modelId,
+          streamId,
+        };
+
         await reporter({
           type: 'model-call-delta',
           workflowId: workflow.id,
@@ -936,13 +1012,9 @@ export class WorkflowEngine {
           nodeId: node.id,
           nodeName: node.name,
           summary: this.buildStreamSnapshot(accumulatedText),
-          ...baseContext,
-          providerId: provider.id,
-          providerName: provider.name,
-          modelId,
+          ...resolvedContext,
           outputPreview: this.buildOutputPreview(accumulatedText),
           deltaText: text,
-          streamId,
           chunkIndex,
         });
 
@@ -1440,6 +1512,227 @@ export class WorkflowEngine {
       producerNodeId: node.id,
       content,
     };
+  }
+
+  /**
+   * 为当前节点构造团队协作上下文。
+   *
+   * Args:
+   * workflow: 当前工作流。
+   * node: 当前节点。
+   * goal: 用户目标。
+   * artifacts: 已产出的工件。
+   *
+   * Returns:
+   * 返回面向当前节点的上下文块数组。
+   */
+  private buildNodeContextBlocks(
+    workflow: WorkflowDefinition,
+    node: WorkflowNode,
+    goal: string,
+    artifacts: WorkflowArtifact[],
+  ): string[] {
+    const relevantArtifacts = this.resolveRelevantArtifacts(node, artifacts);
+    const completedNodes = this.resolveCompletedNodeNames(workflow, artifacts, node.id);
+    const pendingNodes = this.resolvePendingNodeNames(workflow, artifacts, node.id);
+    const recentArtifacts = artifacts.slice(-3).map((item) => {
+      const nodeName = this.resolveWorkflowNodeName(workflow, item.producerNodeId);
+      return `- ${item.type} @ ${nodeName}：${this.buildOutputPreview(item.content)}`;
+    });
+    const contextBlocks = [
+      [
+        '## 当前任务定位',
+        `目标：${goal}`,
+        `当前节点：${node.name}`,
+        `节点类型：${this.describeWorkflowNodeType(node.type)}`,
+        `期望输出：${node.outputArtifactType ?? '未指定'}`,
+        `输入约束：${node.inputMapping?.length ? node.inputMapping.join('、') : '未显式限制，优先参考最近团队产出'}`,
+      ].join('\n'),
+      [
+        '## 团队协作状态',
+        `已完成节点：${completedNodes.length > 0 ? completedNodes.join('、') : '暂无'}`,
+        `待执行节点：${pendingNodes.length > 0 ? pendingNodes.join('、') : '当前节点之后暂无未完成节点'}`,
+        `最近工件：${recentArtifacts.length > 0 ? `\n${recentArtifacts.join('\n')}` : '暂无'}`,
+        `协作要求：${this.buildCollaborationHint(node, relevantArtifacts)}`,
+      ].join('\n'),
+    ];
+
+    return [...contextBlocks, ...this.toContextBlocks(relevantArtifacts)];
+  }
+
+  /**
+   * 解析当前节点最相关的上游工件。
+   *
+   * Args:
+   * node: 当前节点。
+   * artifacts: 全部工件。
+   *
+   * Returns:
+   * 返回推荐注入的工件数组。
+   */
+  private resolveRelevantArtifacts(
+    node: WorkflowNode,
+    artifacts: WorkflowArtifact[],
+  ): WorkflowArtifact[] {
+    if (artifacts.length === 0) {
+      return [];
+    }
+
+    if (node.inputMapping && node.inputMapping.length > 0) {
+      const matchedArtifacts = artifacts.filter(
+        (item) =>
+          node.inputMapping?.includes(item.type)
+          || node.inputMapping?.includes(item.producerNodeId),
+      );
+      if (matchedArtifacts.length > 0) {
+        return matchedArtifacts.slice(-6);
+      }
+    }
+
+    return artifacts.slice(-6);
+  }
+
+  /**
+   * 提取已完成节点名称列表。
+   *
+   * Args:
+   * workflow: 当前工作流。
+   * artifacts: 已产出的工件。
+   * currentNodeId: 当前节点 ID。
+   *
+   * Returns:
+   * 返回已完成节点名称数组。
+   */
+  private resolveCompletedNodeNames(
+    workflow: WorkflowDefinition,
+    artifacts: WorkflowArtifact[],
+    currentNodeId: string,
+  ): string[] {
+    const completedNodeIds = new Set(artifacts.map((item) => item.producerNodeId));
+
+    return workflow.nodes
+      .filter(
+        (item) =>
+          item.id !== currentNodeId
+          && this.isCollaborativeNode(item)
+          && completedNodeIds.has(item.id),
+      )
+      .map((item) => item.name)
+      .slice(-6);
+  }
+
+  /**
+   * 提取待执行节点名称列表。
+   *
+   * Args:
+   * workflow: 当前工作流。
+   * artifacts: 已产出的工件。
+   * currentNodeId: 当前节点 ID。
+   *
+   * Returns:
+   * 返回待执行节点名称数组。
+   */
+  private resolvePendingNodeNames(
+    workflow: WorkflowDefinition,
+    artifacts: WorkflowArtifact[],
+    currentNodeId: string,
+  ): string[] {
+    const completedNodeIds = new Set(artifacts.map((item) => item.producerNodeId));
+
+    return workflow.nodes
+      .filter(
+        (item) =>
+          item.id !== currentNodeId
+          && this.isCollaborativeNode(item)
+          && !completedNodeIds.has(item.id),
+      )
+      .map((item) => item.name)
+      .slice(0, 6);
+  }
+
+  /**
+   * 判断节点是否属于团队协作主链路。
+   *
+   * Args:
+   * node: 工作流节点。
+   *
+   * Returns:
+   * 返回是否纳入团队状态统计。
+   */
+  private isCollaborativeNode(node: WorkflowNode): boolean {
+    return ['role', 'review', 'fix', 'command', 'approval'].includes(node.type);
+  }
+
+  /**
+   * 解析工作流节点名称。
+   *
+   * Args:
+   * workflow: 当前工作流。
+   * nodeId: 节点 ID。
+   *
+   * Returns:
+   * 返回节点名称；若不存在则回退为节点 ID。
+   */
+  private resolveWorkflowNodeName(
+    workflow: WorkflowDefinition,
+    nodeId: string,
+  ): string {
+    return workflow.nodes.find((item) => item.id === nodeId)?.name ?? nodeId;
+  }
+
+  /**
+   * 描述当前节点类型。
+   *
+   * Args:
+   * nodeType: 节点类型。
+   *
+   * Returns:
+   * 返回中文类型说明。
+   */
+  private describeWorkflowNodeType(nodeType: WorkflowNode['type']): string {
+    switch (nodeType) {
+      case 'review':
+        return '审查节点';
+      case 'fix':
+        return '修复节点';
+      case 'command':
+        return '命令验证节点';
+      case 'approval':
+        return '人工审批节点';
+      case 'role':
+        return '角色执行节点';
+      default:
+        return '流程节点';
+    }
+  }
+
+  /**
+   * 为当前节点生成协作提示。
+   *
+   * Args:
+   * node: 当前节点。
+   * relevantArtifacts: 相关工件。
+   *
+   * Returns:
+   * 返回协作提示文本。
+   */
+  private buildCollaborationHint(
+    node: WorkflowNode,
+    relevantArtifacts: WorkflowArtifact[],
+  ): string {
+    if (node.type === 'review') {
+      return '请明确给出通过或需修复的结论，问题描述要能直接被修复角色执行。';
+    }
+
+    if (node.type === 'fix') {
+      return '请优先消化最近的审查报告或缺陷分析，修复后保留可供复审的明确线索。';
+    }
+
+    if (relevantArtifacts.length === 0) {
+      return '当前缺少上游工件，请在输出中说明假设、风险和后续依赖。';
+    }
+
+    return '请先吸收上游交付，再补充当前节点输出，避免与既有结论冲突。';
   }
 
   /**

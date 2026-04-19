@@ -559,6 +559,14 @@ server.tool(
         detail: truncateText(result.content, 1600),
         metadata: {
           roleId,
+          routingMode: result.routingMode,
+          routeReason: result.routeReason,
+          ...(result.executionPoolId
+            ? { executionPoolId: result.executionPoolId }
+            : {}),
+          ...(result.executionPoolName
+            ? { executionPoolName: result.executionPoolName }
+            : {}),
           providerId: result.provider.id,
           providerName: result.provider.name,
           roleName: result.role.name,
@@ -569,10 +577,21 @@ server.tool(
       await logMcpToolEvent({
         stage: 'completed',
         toolName: DEVTEAM_MCP_TOOL_NAMES.runSingleRole,
-        detail: `角色：${result.role.name}\n连接：${result.provider.name}\n模型：${result.modelId}`,
+        detail:
+          `角色：${result.role.name}\n` +
+          `${result.executionPoolName ? `执行池：${result.executionPoolName}\n` : ''}` +
+          `连接：${result.provider.name}\n模型：${result.modelId}\n路由：${result.routeReason}`,
         metadata: {
           roleId: result.role.id,
           roleName: result.role.name,
+          routingMode: result.routingMode,
+          routeReason: result.routeReason,
+          ...(result.executionPoolId
+            ? { executionPoolId: result.executionPoolId }
+            : {}),
+          ...(result.executionPoolName
+            ? { executionPoolName: result.executionPoolName }
+            : {}),
           providerId: result.provider.id,
           providerName: result.provider.name,
           modelId: result.modelId,
@@ -1238,6 +1257,18 @@ function buildWorkflowEventMetadata(
   if (event.roleName) {
     metadata.roleName = event.roleName;
   }
+  if (event.routingMode) {
+    metadata.routingMode = event.routingMode;
+  }
+  if (event.executionPoolId) {
+    metadata.executionPoolId = event.executionPoolId;
+  }
+  if (event.executionPoolName) {
+    metadata.executionPoolName = event.executionPoolName;
+  }
+  if (event.routeReason) {
+    metadata.routeReason = event.routeReason;
+  }
   if (event.providerId) {
     metadata.providerId = event.providerId;
   }
@@ -1313,14 +1344,50 @@ function createSingleRoleExecutionHooks(
   let lastDeltaReportAt = 0;
   let lastDeltaReportLength = 0;
   let lastDeltaReportChunkIndex = 0;
+  let resolvedMetadata: Record<string, string> | undefined;
 
   return {
-    onRequest: async ({ role, provider, modelId, systemPrompt, userPrompt, supportsStreaming }) => {
+    onRequest: async ({
+      role,
+      provider,
+      modelId,
+      routingMode,
+      executionPoolId,
+      executionPoolName,
+      routeReason,
+      systemPrompt,
+      userPrompt,
+      supportsStreaming,
+    }) => {
       const promptDetail = buildModelRequestDetail(
         systemPrompt,
         userPrompt,
         supportsStreaming,
       );
+      resolvedMetadata = {
+        roleId: role.id,
+        roleName: role.name,
+        providerId: provider.id,
+        providerName: provider.name,
+        modelId,
+        routingMode,
+        routeReason,
+      };
+      if (executionPoolId) {
+        resolvedMetadata.executionPoolId = executionPoolId;
+      }
+      if (executionPoolName) {
+        resolvedMetadata.executionPoolName = executionPoolName;
+      }
+
+      await logRuntimeEvent({
+        scope: 'workflow',
+        type: 'model-call-started',
+        level: 'info',
+        title: `单角色模型启动：${role.name}`,
+        detail: `已解析执行目标：${provider.name} / ${modelId}\n路由：${routeReason}`,
+        metadata: resolvedMetadata,
+      });
       await logRuntimeEvent({
         scope: 'workflow',
         type: 'model-call-prompt',
@@ -1328,16 +1395,13 @@ function createSingleRoleExecutionHooks(
         title: `单角色提示词：${role.name}`,
         detail: promptDetail,
         metadata: {
-          roleId: role.id,
-          roleName: role.name,
-          providerId: provider.id,
-          providerName: provider.name,
-          modelId,
+          ...(resolvedMetadata ?? {}),
           promptPreview: buildModelPromptPreview(systemPrompt, userPrompt),
         },
       });
       await sendProgress?.(
-        `【单角色调试】已向 ${role.name} 发送提示词\n${buildModelPromptPreview(systemPrompt, userPrompt)}`,
+        `【单角色调试】${role.name} 已命中 ${provider.name} / ${modelId}\n` +
+        `路由：${routeReason}\n${buildModelPromptPreview(systemPrompt, userPrompt)}`,
       );
     },
     onDelta: async ({ role, provider, modelId, text, accumulatedText, chunkIndex }) => {
@@ -1362,11 +1426,13 @@ function createSingleRoleExecutionHooks(
         title: `单角色流式输出：${role.name}`,
         detail: snapshot,
         metadata: {
-          roleId: role.id,
-          roleName: role.name,
-          providerId: provider.id,
-          providerName: provider.name,
-          modelId,
+          ...(resolvedMetadata ?? {
+            roleId: role.id,
+            roleName: role.name,
+            providerId: provider.id,
+            providerName: provider.name,
+            modelId,
+          }),
           outputPreview: truncateText(accumulatedText, 220),
           chunkIndex: String(chunkIndex),
         },
@@ -1669,11 +1735,19 @@ function updateWorkflowRoleStreamProgress(
 function buildWorkflowEventModelLabel(
   event: WorkflowNodeEvent,
 ): string | undefined {
+  if (event.executionPoolName && event.providerName && event.modelId) {
+    return `${event.executionPoolName} · ${event.providerName} / ${event.modelId}`;
+  }
+
   if (event.providerName && event.modelId) {
     return `${event.providerName} / ${event.modelId}`;
   }
 
-  return event.modelId ?? event.providerName;
+  if (event.executionPoolName && event.modelId) {
+    return `${event.executionPoolName} · ${event.modelId}`;
+  }
+
+  return event.modelId ?? event.providerName ?? event.executionPoolName;
 }
 
 /**

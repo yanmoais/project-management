@@ -1119,7 +1119,7 @@
 import { ref, reactive, shallowRef, onMounted, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { listTestPlans, createTestPlan, updateTestPlan, deleteTestPlan, getTestPlanStatistics, getTestPlanVersions } from '@/api/TestMgt/TestPlan'
-import { listTestCases, updateTestCase, deleteTestCase, batchCloneTestCase, associateTestCase } from '@/api/TestMgt/TestCase'
+import { listTestCases, updateTestCase, associateTestCase } from '@/api/TestMgt/TestCase'
 import { getProjectList } from '@/api/RequirementMgt/RequirementMgtView'
 import { getDefectList } from '@/api/QualityMgt/QualityMgt'
 import { useUserList } from '@/composables/useUserList'
@@ -1135,8 +1135,8 @@ import DefectListTable from '@/components/DefectListTable.vue'
 import DetailDrawer from '@/components/common/DetailDrawer.vue'
 import FieldSettingsDialog from '@/components/common/FieldSettingsDialog.vue'
 import { 
-  Search, Plus, List, VideoPlay, CircleCheck, Download, User, Refresh, CirclePlus, Briefcase,
-  ArrowDown, Star, Link, Edit, Picture, Document, Close, Warning, View, Delete, Grid, Setting, More
+  Plus, List, VideoPlay, CircleCheck, Download, User, Refresh, CirclePlus, Briefcase,
+  ArrowDown, Edit, Warning, View, Delete, Grid, Setting, More
 } from '@element-plus/icons-vue'
 import { 
   TEST_PLAN_STATUS_MAP, 
@@ -1145,14 +1145,7 @@ import {
   TEST_CASE_LEVEL_OPTIONS,
   TEST_CASE_TYPE_MAP,
   TEST_CASE_STATUS_MAP,
-  TEST_CASE_STATUS_TYPE_MAP,
-  DEFECT_PRIORITY_MAP,
-  DEFECT_SEVERITY_MAP,
-  DEFECT_STATUS_MAP,
-  DEFECT_SEVERITY_TYPE_MAP,
-  DEFECT_STATUS_TYPE_MAP,
-  DEFECT_PRIORITY_TYPE_MAP,
-  PRIORITY_MAP
+  TEST_CASE_STATUS_TYPE_MAP
 } from '@/utils/constants'
 
 const { userList, getAvatarColor, getUserName } = useUserList(true)
@@ -1173,7 +1166,6 @@ const viewMode = ref('list')
 const changeViewMode = (mode) => {
   viewMode.value = mode
 }
-const filterCreateBy = ref(null)
 const projectOptions = ref([])
 
 // Pagination
@@ -1384,7 +1376,7 @@ const buildPlanStorageKey = () => {
     const u = JSON.parse(localStorage.getItem('user') || '{}')
     const uid = u?.username || u?.name || 'anonymous'
     return `${base}:${uid}`
-  } catch (e) {
+  } catch {
     return `${base}:anonymous`
   }
 }
@@ -1397,7 +1389,9 @@ const loadPlanFields = () => {
       const arr = JSON.parse(saved)
       activePlanFields.value = Array.isArray(arr) ? arr : defaultPlanFields
       return
-    } catch (e) {}
+    } catch {
+      // 忽略
+    }
   }
   activePlanFields.value = defaultPlanFields
 }
@@ -1458,22 +1452,6 @@ const handlePlanStatusChange = async (status) => {
         console.error(error)
         ElMessage.error('更新失败')
     }
-}
-
-const getPriorityType = (priority) => {
-  return DEFECT_PRIORITY_TYPE_MAP[priority] || 'info'
-}
-
-const getSeverityType = (severity) => {
-  return DEFECT_SEVERITY_TYPE_MAP[severity] || 'info'
-}
-
-const getDefectStatusType = (status) => {
-  return DEFECT_STATUS_TYPE_MAP[status] || 'info'
-}
-
-const getProgressPercentage = (row) => {
-  return row.progress || 0
 }
 
 const fetchStatistics = async () => {

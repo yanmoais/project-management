@@ -130,10 +130,9 @@ import {
   TEST_CASE_STATUS_TYPE_MAP
 } from '@/utils/constants'
 import { 
-  Search, Plus, List, VideoPlay, CircleCheck, Download, User, Refresh, CirclePlus, Briefcase,
-  ArrowDown, Star, Link, Edit, Picture, Document, Close, Warning, View, Delete, Grid, Setting, More
+  Delete
 } from '@element-plus/icons-vue'
-const props = defineProps({
+defineProps({
   data: {
     type: Array,
     default: () => []

@@ -928,7 +928,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, shallowRef, onMounted, toRefs, computed, watch } from 'vue'
+import { ref, reactive, shallowRef, onMounted, toRefs, computed } from 'vue'
 import { useUserStore } from '@/store/Auth/user'
 import { useProjectMgtViewStore } from '@/store/ProjectMgt/ProjectMgtView'
 import { getUserList } from '@/api/SystemManager/UserView'
@@ -953,9 +953,9 @@ import BranchGroupNode from '@/views/WorkflowMgt/components/BranchGroupNode.vue'
 import BranchNode from '@/views/WorkflowMgt/components/BranchNode.vue'
 import { loadNodesFromTemplate, loadEdgesFromTemplate } from '@/composables/useWorkflowEditor'
 import {
-  Filter, Sort, View as ViewIcon, Refresh, Search, Plus, List, Grid, 
+  Filter, Plus, List, Grid, 
   Setting, Edit, View, Delete, DataBoard, User, Monitor, Operation, 
-  Clock, CirclePlus, Download, ArrowDown, Check, CaretBottom, SwitchButton, Loading
+  Clock, CirclePlus, Download, Check, CaretBottom, SwitchButton, Loading
 } from '@element-plus/icons-vue'
 import { 
   PROJECT_TYPES, 
@@ -1041,7 +1041,7 @@ const buildProjectStorageKey = () => {
     const u = JSON.parse(localStorage.getItem('user') || '{}')
     const uid = u?.username || u?.name || 'anonymous'
     return `${base}:${uid}`
-  } catch (e) {
+  } catch {
     return `${base}:anonymous`
   }
 }
@@ -1054,7 +1054,9 @@ const loadProjectFields = () => {
       const arr = JSON.parse(saved)
       activeProjectFields.value = Array.isArray(arr) ? arr : defaultProjectFields
       return
-    } catch (e) {}
+    } catch {
+      // 忽略
+    }
   }
   activeProjectFields.value = defaultProjectFields
 }
@@ -1220,7 +1222,7 @@ const handleMenuSelect = (index) => {
   }
 }
 
-const handleSelectionChange = (val) => {
+const handleSelectionChange = (_val) => {
   // selection logic
 }
 
@@ -1411,11 +1413,6 @@ const resetQuery = (shouldFetch = true) => {
   }
 }
 
-const handleCurrentChange = (val) => {
-  queryParams.page = val
-  getList()
-}
-
 const handleCreate = () => {
   projectFormRef.value?.open()
 }
@@ -1566,7 +1563,7 @@ const handleProjMiniFlowReady = (instance) => {
   }, 200)
 }
 
-const handleDelete = (row) => {
+const handleDelete = (_row) => {
   ElMessageBox.confirm('确认删除该项目吗?', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',

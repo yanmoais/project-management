@@ -662,7 +662,7 @@ const loadingTemplates = ref(false)
 const saving = ref(false)
 
 const workflowStore = useWorkflowEditorStore()
-const { zoomIn: flowZoomIn, zoomOut: flowZoomOut, viewport, onPaneReady, fitView, addEdges, addNodes } = useVueFlow()
+const { zoomIn: flowZoomIn, zoomOut: flowZoomOut, viewport, onPaneReady, fitView: _fitView, addEdges: _addEdges, addNodes: _addNodes } = useVueFlow()
 
 const zoomLevel = ref(1)
 

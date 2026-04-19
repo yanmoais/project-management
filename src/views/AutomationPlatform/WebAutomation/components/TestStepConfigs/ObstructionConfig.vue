@@ -154,7 +154,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { Plus, Delete, WarningFilled, UploadFilled, List, Picture, Close, InfoFilled } from '@element-plus/icons-vue'
+import { Delete, WarningFilled, UploadFilled, List, Picture, Close, InfoFilled } from '@element-plus/icons-vue'
 
 const props = defineProps({
   modelValue: {

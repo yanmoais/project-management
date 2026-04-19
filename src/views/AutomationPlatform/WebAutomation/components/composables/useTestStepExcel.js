@@ -1,7 +1,6 @@
-import { ref } from 'vue'
 import * as XLSX from 'xlsx'
 import { ElMessage } from 'element-plus'
-import { getOperationLabel, getOperationValue, booleanToText, textToBoolean } from '@/utils/stepConstants'
+import { getOperationValue, textToBoolean } from '@/utils/stepConstants'
 
 export function useTestStepExcel() {
   

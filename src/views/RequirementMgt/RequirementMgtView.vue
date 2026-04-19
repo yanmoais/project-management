@@ -2158,9 +2158,9 @@ import { useUserStore } from '@/store/Auth/user'
 import { useCommentScroll } from '@/composables/useCommentScroll'
 import request from '@/utils/request'
 import {
-  Menu, Box, Reading, Monitor, CircleClose, Star, Clock, Briefcase, Headset, Iphone, Shop,
-  CirclePlus, Filter, Download, Plus, More, List, Grid, Setting, Warning, Edit, View, Delete,
-  UploadFilled, Search, Refresh, MoreFilled, ArrowDown, User, Calendar, Link, Document, Picture, Close,
+  Menu, Box, Reading, Monitor, CircleClose, Clock, Briefcase,
+  CirclePlus, Filter, Download, Plus, More, Setting, Edit, View, Delete,
+  Refresh, ArrowDown, Link, Document, Picture, Close,
   WarningFilled
 } from '@element-plus/icons-vue'
 import { ElMessageBox } from 'element-plus'
@@ -2188,10 +2188,9 @@ import { useTransferConfirm } from '@/composables/useTransferConfirm'
 import SubRequirementList from './components/SubRequirementList.vue'
 import SubTaskList from './components/SubTaskList.vue'
 import AdvancedFilterDrawer from '@/components/common/AdvancedFilterDrawer.vue'
-import { exportData, exportLocalData } from '@/utils/export'
+import { exportLocalData } from '@/utils/export'
 import { checkPermission } from '@/utils/permission'
 import dayjs from 'dayjs'
-import { resolveWorkflow, getWorkflowFullData } from '@/api/WorkflowMgt/workflowApi'
 import { getDynamicRoleFields, updateRoleUsers } from '@/api/WorkflowMgt/workflowApi'
 import { getEntityWorkflowState, manualTransition } from '@/api/WorkflowMgt/workflowTransitionApi'
 import { useWorkflowStatus } from '@/composables/useWorkflowStatus'
@@ -2324,7 +2323,7 @@ const saveDynamicRoleEdit = async (roleKey) => {
     } else {
       Message.error(res.msg || '更新失败')
     }
-  } catch (e) {
+  } catch {
     Message.error('更新动态角色失败')
   }
 }
@@ -2508,7 +2507,7 @@ const buildReqStorageKey = () => {
     const u = JSON.parse(localStorage.getItem('user') || '{}')
     const uid = u?.username || u?.name || 'anonymous'
     return `${base}:${uid}`
-  } catch (e) {
+  } catch {
     return `${base}:anonymous`
   }
 }
@@ -2521,7 +2520,9 @@ const loadReqFields = () => {
       const arr = JSON.parse(saved)
       activeReqFields.value = Array.isArray(arr) ? arr : defaultReqFields
       return
-    } catch (e) {}
+    } catch {
+      // 忽略
+    }
   }
   activeReqFields.value = defaultReqFields
 }
@@ -2535,10 +2536,6 @@ const onFieldSettingsSave = (arr) => {
 }
 
 const getReqFieldLabel = (k) => reqFieldLabels.value[k] || k
-
-const handleExport = () => {
-  exportData('/api/requirement/list', store.filters, '需求列表.xlsx')
-}
 
 /**
  * 前端本地导出：基于当前列表数据和可见字段导出 CSV
@@ -2752,7 +2749,7 @@ const parsedComments = computed(() => {
   try {
     const comms = JSON.parse(currentDetail.value.comments)
     return Array.isArray(comms) ? comms : []
-  } catch (e) {
+  } catch {
     return []
   }
 })
@@ -2836,7 +2833,7 @@ const parsedAttachments = computed(() => {
   try {
     const att = JSON.parse(currentDetail.value.attachments)
     return Array.isArray(att) ? att : []
-  } catch (e) {
+  } catch {
     return []
   }
 })
@@ -3029,7 +3026,7 @@ const createForm = reactive({
 
 const fileList = ref([])
 
-const handleUploadSuccess = (response, uploadFile, uploadFiles) => {
+const handleUploadSuccess = (response, _uploadFile, _uploadFiles) => {
   if (response.code !== 200) {
     Message.error(response.msg || '上传失败')
   }
@@ -3058,7 +3055,7 @@ const fetchParentRequirements = (query) => store.fetchParentRequirements(query)
 
 // 工作流状态 Composable（模块级单例缓存，跨组件共享）
 const {
-  statusCache: workflowStatusCache,
+  statusCache: _workflowStatusCache,
   loadStatusOptions,
   getStatusOptions,
   toStatusMap,
@@ -3231,9 +3228,6 @@ const openDetail = async (row) => {
   }
 }
 
-// 在 store 数据树中查找需求行，委托给 store
-const findRequirementInStore = (reqId) => store.findItemInStore(reqId)
-
 const progressPercentage = computed(() => {
   return getProgressPercentage(currentDetail.value)
 })
@@ -3317,16 +3311,6 @@ const handleDelete = (row) => {
   }).catch(() => {})
 }
 
-// 进度更新 - 业务逻辑委托给 store
-const handleProgressChange = async (val) => {
-  const result = await store.updateProgress(currentDetail.value.req_id, val)
-  if (result.success) {
-      Message.success('进度更新成功')
-  } else {
-      Message.error(result.msg || '进度更新失败')
-  }
-}
-
 const copyLink = () => {
   const url = window.location.href // 实际场景可能是带ID的特定URL
   navigator.clipboard.writeText(url).then(() => {
@@ -3351,10 +3335,6 @@ const getProjectName = (id) => {
 }
 
 
-
-const handleRefresh = () => {
-  fetchDataAndStatus()
-}
 
 const handleSearch = () => {
   // 列表筛选栏手动搜索时，清除高级筛选参数
@@ -3381,7 +3361,7 @@ const loadAvailableTransitions = async (row) => {
     } else {
       availableTransitions.value = []
     }
-  } catch (e) {
+  } catch {
     availableTransitions.value = []
   }
 }

@@ -266,12 +266,12 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed, watch, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, computed, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useWebAutomationDashboardStore } from '@/store/AutomationPlatform/WebAutomation/WebAutomationDashboard'
 import { getProductPackages, generateReport } from '@/api/Report/Report'
 import { getStatusType } from '@/utils/format'
-import { Refresh, FolderAdd, DocumentAdd, RefreshRight, Download, Close } from '@element-plus/icons-vue'
+import { Close } from '@element-plus/icons-vue'
 import CommonPagination from '@/components/CommonPagination.vue'
 import * as echarts from 'echarts'
 import { ElMessage } from 'element-plus'

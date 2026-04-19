@@ -1,94 +1,127 @@
 <template>
-  <div class="agent-chat-panel">
+  <div class="copilot-chat-panel">
     <!-- 消息列表区域 -->
     <div
       ref="messageContainerRef"
-      class="chat-messages"
+      class="copilot-messages"
     >
       <!-- 欢迎引导（无消息时显示） -->
-      <div v-if="messages.length === 0" class="chat-welcome">
-        <div class="welcome-icon">
-          <el-icon :size="40" color="var(--el-color-primary)"><MagicStick /></el-icon>
+      <div
+        v-if="messages.length === 0"
+        class="copilot-welcome"
+      >
+        <div class="copilot-welcome-icon">
+          <el-icon
+            :size="36"
+            color="#569cd6"
+          >
+            <MagicStick />
+          </el-icon>
         </div>
-        <div class="welcome-title">AI 测试用例助手</div>
-        <div class="welcome-desc">描述你的测试需求，我将帮你提取测试点并生成用例</div>
+        <div class="copilot-welcome-title">
+          AI 测试用例助手
+        </div>
+        <div class="copilot-welcome-desc">
+          描述你的测试需求，我将帮你提取测试点并生成用例
+        </div>
       </div>
 
       <div
         v-for="(msg, index) in messages"
         :key="index"
-        class="chat-message-row"
-        :class="[msg.role === 'user' ? 'is-user' : 'is-ai', msg.role === 'system' ? 'is-system' : '']"
+        class="copilot-msg-row"
+        :class="{ 'is-user': msg.role === 'user', 'is-system': msg.role === 'system' }"
       >
         <!-- 系统提示消息 -->
-        <div v-if="msg.role === 'system'" class="system-divider">
-          <span class="system-text">{{ msg.content }}</span>
+        <div
+          v-if="msg.role === 'system'"
+          class="copilot-system-msg"
+        >
+          <span>{{ msg.content }}</span>
         </div>
 
-        <!-- AI 消息：头像在左，内容靠左 -->
+        <!-- AI 消息 — Copilot 扁平风格 -->
         <template v-else-if="msg.role === 'assistant'">
-          <div class="message-bubble-row ai-row">
-            <div class="message-avatar">
-              <el-icon :size="18" class="vscode-icon-ai"><MagicStick /></el-icon>
+          <div class="copilot-ai-msg">
+            <div class="copilot-msg-header">
+              <div class="copilot-avatar copilot-avatar-ai">
+                <el-icon :size="16">
+                  <MagicStick />
+                </el-icon>
+              </div>
+              <span class="copilot-msg-name">Copilot</span>
             </div>
-            <div class="message-bubble-wrapper">
-              <div class="message-author">AI 测试助手</div>
-              <div class="message-bubble ai-bubble">
-                <div
-                  v-if="msg.type === 'text'"
-                  class="vscode-markdown"
-                  v-html="renderMarkdown(msg.content)"
-                />
-                <div v-if="msg.type === 'streaming'" class="vscode-markdown streaming">
-                  <span v-html="renderMarkdown(msg.content)" />
-                  <span class="streaming-cursor" />
-                </div>
-                <!-- 测试点区域 -->
-                <div v-if="msg.type === 'test-points'" class="vscode-embedded-widget">
-                  <slot name="test-points-review" />
-                </div>
-                <div v-if="msg.type === 'generated-cases'" class="vscode-embedded-widget">
-                  <slot name="generated-cases" />
-                </div>
+            <div class="copilot-msg-body">
+              <RichTextRenderer
+                v-if="msg.type === 'text'"
+                class="copilot-markdown"
+                :html="renderMarkdown(msg.content)"
+              />
+              <div
+                v-if="msg.type === 'streaming'"
+                class="copilot-markdown"
+              >
+                <RichTextRenderer :html="renderMarkdown(msg.content)" />
+                <span class="copilot-cursor" />
+              </div>
+              <div
+                v-if="msg.type === 'test-points'"
+                class="copilot-embedded-widget"
+              >
+                <slot name="test-points-review" />
+              </div>
+              <div
+                v-if="msg.type === 'generated-cases'"
+                class="copilot-embedded-widget"
+              >
+                <slot name="generated-cases" />
               </div>
             </div>
           </div>
         </template>
 
-        <!-- 用户消息：头像在右，内容靠右 -->
+        <!-- 用户消息 — 紧凑右对齐 -->
         <template v-else-if="msg.role === 'user'">
-          <div class="message-bubble-row user-row">
-            <div class="message-bubble-wrapper user-wrapper">
-              <div class="message-author user-author">你</div>
-              <div class="message-bubble user-bubble">
-                <div class="message-text">{{ msg.content }}</div>
+          <div class="copilot-user-msg">
+            <div class="copilot-msg-header copilot-msg-header-right">
+              <span class="copilot-msg-name">你</span>
+              <div class="copilot-avatar copilot-avatar-user">
+                <el-icon :size="14">
+                  <User />
+                </el-icon>
               </div>
             </div>
-            <div class="message-avatar">
-              <el-icon :size="18" class="vscode-icon-user"><User /></el-icon>
+            <div class="copilot-user-bubble">
+              <span class="copilot-user-text">{{ msg.content }}</span>
             </div>
           </div>
         </template>
       </div>
 
       <!-- 加载指示器 -->
-      <div v-if="isStreaming && !hasStreamingMsg" class="chat-thinking">
-        <div class="thinking-dots">
+      <div
+        v-if="isStreaming && !hasStreamingMsg"
+        class="copilot-thinking"
+      >
+        <div class="copilot-thinking-dots">
           <span /><span /><span />
         </div>
-        <span class="thinking-label">正在思考...</span>
+        <span class="copilot-thinking-label">正在思考...</span>
       </div>
     </div>
 
     <!-- 底部输入区域 -->
-    <div class="chat-input-area">
+    <div class="copilot-input-area">
       <!-- 快捷操作提示 -->
-      <div v-if="quickActions.length > 0 && !isStreaming" class="quick-actions">
+      <div
+        v-if="quickActions.length > 0 && !isStreaming"
+        class="copilot-quick-actions"
+      >
         <el-button
           v-for="action in quickActions"
           :key="action.key"
           text
-          class="quick-action-btn"
+          class="copilot-quick-btn"
           :disabled="action.disabled"
           @click="handleQuickAction(action)"
         >
@@ -97,43 +130,45 @@
         </el-button>
       </div>
 
-      <!-- 附件管理面板（上传文件 + 添加链接） -->
-      <AttachmentPanel v-model="parsedAttachments" />
-
-      <!-- 输入框 -->
-      <div class="input-wrapper">
+      <!-- 输入框包裹 -->
+      <div class="copilot-input-wrapper">
         <el-input
           v-model="inputMessage"
           type="textarea"
-          :autosize="{ minRows: 4, maxRows: 10 }"
+          :autosize="{ minRows: 2, maxRows: 8 }"
           placeholder="向 AI 测试助手提问..."
           :disabled="isStreaming"
           resize="none"
-          class="chat-textarea"
+          class="copilot-textarea"
           @keydown.enter.exact.prevent="handleSend"
         />
 
-        <div class="input-bottom-bar">
-          <div class="input-bottom-left">
-            <el-tag v-if="parsedAttachments.length > 0" size="small" type="success" effect="plain">
+        <div class="copilot-input-footer">
+          <div class="copilot-input-left">
+            <el-tag
+              v-if="parsedAttachments.length > 0"
+              size="small"
+              type="success"
+              effect="plain"
+            >
               已添加 {{ parsedAttachments.length }} 个参考材料
             </el-tag>
           </div>
 
           <el-button
             v-if="!isStreaming"
-            class="send-btn"
+            class="copilot-send-btn"
             :disabled="!inputMessage.trim() && parsedAttachments.length === 0"
             @click="handleSend"
           >
-            <el-icon><Top /></el-icon>
+            <el-icon><Promotion /></el-icon>
           </el-button>
           <el-button
             v-else
-            class="send-btn stop-btn"
+            class="copilot-send-btn copilot-stop-btn"
             @click="handleStopGeneration"
           >
-            <div class="stop-square"></div>
+            <div class="copilot-stop-icon" />
           </el-button>
         </div>
       </div>
@@ -147,20 +182,21 @@
  * 功能描述：核心对话交互面板，支持 SSE 流式输出，并在对话流中内嵌测试点审核和用例展示
  * 参数：
  *   sessionId (Number): 当前会话ID
- *   conversationId (String): Dify 对话ID
+ *   conversationId (String): 历史对话ID
  *   phase (String): 当前阶段
  * 事件：
  *   test-points-extracted: 测试点提取完成
  *   cases-generated: 用例生成完成
  *   phase-change: 阶段变更
  */
-import { ref, computed, nextTick, watch } from 'vue'
-import { User, MagicStick, Plus, Top, Close, Document, Promotion, EditPen } from '@element-plus/icons-vue'
+import { ref, computed, nextTick, watch, onBeforeUnmount } from 'vue'
+import { User, MagicStick, Promotion, EditPen } from '@element-plus/icons-vue'
+import { useAITestCaseStore } from '@/store/AITestCase/aiTestCase'
 import { fetchSSE } from '@/utils/sse'
 import { marked } from 'marked'
 import hljs from 'highlight.js'
 import 'highlight.js/styles/github.css'
-import AttachmentPanel from './AttachmentPanel.vue'
+import RichTextRenderer from '@/components/common/RichTextRenderer.vue'
 
 /**
  * 配置 marked 渲染器
@@ -194,7 +230,10 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['test-points-extracted', 'cases-generated', 'phase-change', 'sync-context-config'])
+const emit = defineEmits(['test-points-extracted', 'cases-generated', 'phase-change', 'sync-context-config', 'message-sent'])
+
+/* 全局状态库 */
+const store = useAITestCaseStore()
 
 /* 消息列表 */
 const messages = ref([])
@@ -248,7 +287,7 @@ function normalizeAttachments(attachments) {
  * 返回：boolean
  */
 const canGenerateCases = computed(() => {
-  return ['reviewing', 'generating', 'completed'].includes(props.phase)
+  return ['confirmed', 'generating', 'completed'].includes(props.phase)
 })
 
 /**
@@ -297,6 +336,41 @@ function hydrateAttachmentsFromSession() {
 }
 
 /**
+ * 根据当前会话状态补建历史卡片消息
+ * 解决刷新后审核卡片和结果卡片不自动恢复的问题
+ */
+function hydrateMessagesFromSessionState() {
+  if (!props.sessionId || isStreaming.value) return
+
+  const hasTestPointCard = messages.value.some(item => item.type === 'test-points')
+  const hasGeneratedCasesCard = messages.value.some(item => item.type === 'generated-cases')
+  const hasTestPoints = Array.isArray(store.testPoints) && store.testPoints.length > 0
+  const hasGeneratedCases = Array.isArray(store.generatedCases) && store.generatedCases.length > 0
+
+  if (hasTestPoints && ['reviewing', 'confirmed', 'generating'].includes(props.phase) && !hasTestPointCard) {
+    messages.value.push({
+      role: 'assistant',
+      type: 'test-points',
+      content: '',
+      timestamp: new Date()
+    })
+  }
+
+  if (hasGeneratedCases && ['generating', 'completed'].includes(props.phase) && !hasGeneratedCasesCard) {
+    messages.value.push({
+      role: 'assistant',
+      type: 'generated-cases',
+      content: '',
+      timestamp: new Date()
+    })
+  }
+
+  if (hasTestPoints || hasGeneratedCases) {
+    scrollToBottom()
+  }
+}
+
+/**
  * 快捷操作列表 — 根据当前阶段动态切换
  * 返回：Array
  */
@@ -310,9 +384,13 @@ const quickActions = computed(() => {
       ]
     case 'reviewing':
       return [
-        { key: 'generate_cases', label: '生成测试用例', icon: Promotion, disabled: false },
         { key: 'add_boundary', label: '补充边界测试点', icon: MagicStick, disabled: false },
         { key: 'add_exception', label: '补充异常测试点', icon: MagicStick, disabled: false }
+      ]
+    case 'confirmed':
+      return [
+        { key: 'generate_cases', label: '生成测试用例', icon: Promotion, disabled: false },
+        { key: 'refine', label: '优化测试点描述', icon: EditPen, disabled: false }
       ]
     case 'completed':
       return [
@@ -400,6 +478,7 @@ function handleGenerateCases() {
     },
     onTestPoints: (testPoints) => {
       messages.value[aiMsgIndex].type = 'text'
+      isStreaming.value = false
       messages.value.push({
         role: 'assistant',
         type: 'test-points',
@@ -411,6 +490,7 @@ function handleGenerateCases() {
     },
     onCases: (cases) => {
       messages.value[aiMsgIndex].type = 'text'
+      isStreaming.value = false
       messages.value.push({
         role: 'assistant',
         type: 'generated-cases',
@@ -421,8 +501,14 @@ function handleGenerateCases() {
       emit('phase-change', 'completed')
     },
     onSessionUpdate: (data) => {
-      if (data?.status) {
-        emit('phase-change', data.status)
+      /* 更新 LangGraph 线程 ID 及所处会话阶段 */
+      if (data?.langgraph_thread_id) {
+        store.setLanggraphThreadId(data.langgraph_thread_id)
+      }
+      const newPhase = data?.current_phase || data?.status
+      if (newPhase) {
+        store.setPhase(newPhase)
+        emit('phase-change', newPhase)
       }
     },
     onDone: () => {
@@ -460,6 +546,8 @@ async function handleSend() {
     timestamp: new Date()
   })
 
+  emit('message-sent')
+
   /* 添加 AI 流式消息占位 */
   const aiMsgIndex = messages.value.length
   messages.value.push({
@@ -486,7 +574,7 @@ async function handleSend() {
     /* 审核阶段：用户补充或调整测试点，仍走测试点提取接口 */
     url = `/api/ai-testcase/generate/test-points`
     body = { session_id: props.sessionId, message: userMsg, conversation_id: props.conversationId || undefined, attachment_context: attContext || undefined }
-  } else if (props.phase === 'generating') {
+  } else if (props.phase === 'confirmed' || props.phase === 'generating') {
     /* 阶段2：生成用例，后端仅需 session_id 路径参数，无需请求体 */
     url = `/api/ai-testcase/generate/cases/${props.sessionId}`
     body = {}
@@ -505,6 +593,7 @@ async function handleSend() {
     onTestPoints: (testPoints) => {
       /* 阶段1完成，切入测试点审核 */
       messages.value[aiMsgIndex].type = 'text'
+      isStreaming.value = false
       messages.value.push({
         role: 'assistant',
         type: 'test-points',
@@ -517,6 +606,7 @@ async function handleSend() {
     onCases: (cases) => {
       /* 阶段2完成，展示生成结果 */
       messages.value[aiMsgIndex].type = 'text'
+      isStreaming.value = false
       messages.value.push({
         role: 'assistant',
         type: 'generated-cases',
@@ -527,9 +617,14 @@ async function handleSend() {
       emit('phase-change', 'completed')
     },
     onSessionUpdate: (data) => {
-      /* 会话信息更新 */
-      if (data?.status) {
-        emit('phase-change', data.status)
+      /* 会话信息更新，包括 LangGraph 线程流阶段等 */
+      if (data?.langgraph_thread_id) {
+        store.setLanggraphThreadId(data.langgraph_thread_id)
+      }
+      const newPhase = data?.current_phase || data?.status
+      if (newPhase) {
+        store.setPhase(newPhase)
+        emit('phase-change', newPhase)
       }
     },
     onDone: () => {
@@ -599,20 +694,6 @@ function scrollToBottom() {
 }
 
 /**
- * 格式化时间
- * 参数：
- *   time (Date): 时间对象
- * 返回：string
- */
-function formatTime(time) {
-  if (!time) return ''
-  const d = new Date(time)
-  const hours = String(d.getHours()).padStart(2, '0')
-  const mins = String(d.getMinutes()).padStart(2, '0')
-  return `${hours}:${mins}`
-}
-
-/**
  * 添加系统消息
  * 参数：
  *   content (string): 消息内容
@@ -638,12 +719,23 @@ watch(() => props.sessionId, (newId, oldId) => {
       sseController = null
     }
     hydrateAttachmentsFromSession()
+    nextTick(() => {
+      hydrateMessagesFromSessionState()
+    })
   }
 })
 
 watch(() => props.sessionContextConfig, () => {
   hydrateAttachmentsFromSession()
 }, { deep: true, immediate: true })
+
+watch(
+  () => [props.phase, store.testPoints.length, store.generatedCases.length, props.sessionId],
+  () => {
+    hydrateMessagesFromSessionState()
+  },
+  { immediate: true }
+)
 
 watch(parsedAttachments, (newAttachments) => {
   if (hydratingAttachments.value || !props.sessionId) {
@@ -661,6 +753,17 @@ watch(parsedAttachments, (newAttachments) => {
 /* 暴露方法给父组件 */
 defineExpose({
   addSystemMessage,
-  messages
+  handleGenerateCases,
+  messages,
+  inputMessage,
+  handleSend
+})
+
+/* 组件卸载时中止 SSE 连接，防止泄漏 */
+onBeforeUnmount(() => {
+  if (sseController) {
+    sseController.abort()
+    sseController = null
+  }
 })
 </script>

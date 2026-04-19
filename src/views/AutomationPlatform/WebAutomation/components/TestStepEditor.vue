@@ -772,7 +772,7 @@ watch(steps, (val) => {
 }, { deep: true })
 
 const addStep = () => {
-  const newIndex = steps.value.length
+  const _newIndex = steps.value.length
   const newStep = {
     id: Date.now(),
     step_name: null,

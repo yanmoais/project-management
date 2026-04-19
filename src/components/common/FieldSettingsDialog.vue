@@ -134,7 +134,7 @@ const buildStorageKey = () => {
     const u = JSON.parse(localStorage.getItem('user') || '{}')
     const uid = u?.username || u?.name || 'anonymous'
     return `${base}:${uid}`
-  } catch (e) {
+  } catch {
     return `${base}:anonymous`
   }
 }
@@ -146,7 +146,7 @@ const loadFromStorage = () => {
     try {
       const arr = JSON.parse(saved)
       return Array.isArray(arr) ? arr : props.defaultSelected
-    } catch (e) {
+    } catch {
       return props.defaultSelected
     }
   }

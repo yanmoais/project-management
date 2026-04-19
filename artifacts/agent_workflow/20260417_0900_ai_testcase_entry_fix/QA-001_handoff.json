@@ -1,0 +1,31 @@
+{
+  "task_goal": "启动 QA-001 并回填测试执行证据",
+  "summary": "本轮测试严禁仅通过静态读码给出通过结论。必须真实执行 GET /api/ai-testcase/session/grouped-list 与 GET /api/ai-testcase/models/available，核对首屏数据、返回结构、错误处理与降级边界；必须执行 Playwright CLI 或工作区浏览器回归测试，检查 AI 测试用例页面首屏是否正常，并确认页面控制台不再出现 Vue handler undefined 或其他首屏异常；必须验证测试点编辑保存、测试用例编辑保存链路；必须执行代码规范检查，至少覆盖前端构建/ESLint 与后端 pytest/Ruff 或等价验证；并把接口协议测试、UI 自动化、代码规范检查三类证据回写到 workflow_board 的“测试执行证据”章节，否则 QA-001 不得标记为完成。",
+  "artifact_paths": [
+    "artifacts/agent_workflow/20260417_0900_ai_testcase_entry_fix/workflow_board.md",
+    "MD/AI_TestCase_Entry_Fix_PRD.md",
+    "e2e/ai-testcase/01-login-navigate.spec.js",
+    "e2e/ai-testcase/02-session-management.spec.js",
+    "e2e/ai-testcase/03-sse-main-flow.spec.js"
+  ],
+  "focus_points": [
+    "真实执行 GET /api/ai-testcase/session/grouped-list 并记录接口证据",
+    "真实执行 GET /api/ai-testcase/models/available 并记录接口证据",
+    "执行 Playwright CLI 或工作区浏览器回归测试，检查首屏与控制台异常",
+    "验证测试点编辑保存与测试用例编辑保存链路",
+    "执行前端构建/ESLint 与后端 pytest/Ruff 或等价验证，并把三类证据回写到看板"
+  ],
+  "workflow_board": "artifacts/agent_workflow/20260417_0900_ai_testcase_entry_fix/workflow_board.md",
+  "source_task_id": "QA-001",
+  "output_contract": {
+    "must_return": [
+      "status",
+      "summary",
+      "workflow_board",
+      "artifacts",
+      "review_requests",
+      "next_actions"
+    ],
+    "max_summary_chars": 400
+  }
+}

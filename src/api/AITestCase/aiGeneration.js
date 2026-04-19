@@ -11,13 +11,55 @@ import request from '@/utils/request'
  *   data.project_id (number): 项目ID
  *   data.context_config (object): 上下文关联配置
  * 返回：
- *   { session_id, session_code, dify_conversation_id }
+ *   { session_id, session_code, langgraph_thread_id }
  */
 export function createAISession(data) {
   return request({
     url: '/api/ai-testcase/session/create',
     method: 'post',
     data
+  })
+}
+
+/**
+ * 获取自定义模型配置列表 (M-02)
+ */
+export function getCustomModelList() {
+  return request({
+    url: '/api/ai-testcase/models/custom-list',
+    method: 'get'
+  })
+}
+
+/**
+ * 创建自定义模型配置 (M-02)
+ */
+export function createCustomModel(data) {
+  return request({
+    url: '/api/ai-testcase/models/custom',
+    method: 'post',
+    data
+  })
+}
+
+/**
+ * 更新自定义模型配置 (M-02)
+ */
+export function updateCustomModel(configId, data) {
+  return request({
+    url: `/api/ai-testcase/models/custom/${configId}`,
+    method: 'put',
+    data
+  })
+}
+
+/**
+ * 删除自定义模型配置 (M-02)
+ */
+export function deleteCustomModel(configId) {
+  return request({
+    url: `/api/ai-testcase/models/custom/${configId}`,
+    method: 'delete'
   })
 }
 
@@ -48,6 +90,50 @@ export function getSessionList(params) {
 export function getSessionDetail(sessionId) {
   return request({
     url: `/api/ai-testcase/session/${sessionId}`,
+    method: 'get'
+  })
+}
+
+/**
+ * 更新会话标题
+ * 参数：
+ *   sessionId (number): 会话ID
+ *   title (string): 新标题
+ */
+export function updateSessionTitle(sessionId, title) {
+  return request({
+    url: `/api/ai-testcase/session/${sessionId}/title`,
+    method: 'put',
+    data: { title }
+  })
+}
+
+/**
+ * 获取会话历史消息
+ * 参数：
+ *   sessionId (number): 会话ID
+ *   params (object): 分页等查询参数
+ * 返回：
+ *   { items, total, page, page_size, legacy_fallback_used }
+ */
+export function getSessionMessages(sessionId, params = {}) {
+  return request({
+    url: `/api/ai-testcase/session/${sessionId}/messages`,
+    method: 'get',
+    params
+  })
+}
+
+/**
+ * 获取上下文快照
+ * 参数：
+ *   sessionId (number): 会话ID
+ * 返回：
+ *   上下文快照详情
+ */
+export function getContextSnapshot(sessionId) {
+  return request({
+    url: `/api/ai-testcase/context/snapshot/${sessionId}`,
     method: 'get'
   })
 }
@@ -186,5 +272,58 @@ export function exportCases(data) {
     data,
     responseType: 'blob',
     timeout: 120000
+  })
+}
+
+/**
+ * 按日期分组获取当前用户的会话列表
+ * 参数：
+ *   params.project_id (number): 项目ID（可选）
+ * 返回：
+ *   { today: [], yesterday: [], this_week: [], earlier: [] }
+ */
+export function getGroupedSessionList(params) {
+  return request({
+    url: '/api/ai-testcase/session/grouped-list',
+    method: 'get',
+    params
+  })
+}
+
+/**
+ * 获取可用模型列表
+ * 返回：
+ *   [{ model_id, model_name, provider, is_default }]
+ */
+export function getAvailableModels() {
+  return request({
+    url: '/api/ai-testcase/models/available',
+    method: 'get'
+  })
+}
+
+/**
+ * 获取会话 Token 统计和资费信息
+ * 参数：
+ *   sessionId (number): 会话ID
+ * 返回：
+ *   { total_tokens, estimated_cost, context_window }
+ */
+export function getSessionTokenStats(sessionId) {
+  return request({
+    url: `/api/ai-testcase/session/${sessionId}/token-stats`,
+    method: 'get'
+  })
+}
+
+/**
+ * 获取当前用户知识库列表
+ * 返回：
+ *   知识库文档数组
+ */
+export function getUserKnowledgeList() {
+  return request({
+    url: '/api/ai-testcase/knowledge/user-list',
+    method: 'get'
   })
 }

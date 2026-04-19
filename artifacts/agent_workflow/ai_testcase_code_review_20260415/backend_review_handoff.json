@@ -1,0 +1,30 @@
+{
+  "task_goal": "完成AI测试用例链路后端代码审查并给出结论",
+  "summary": "本轮改动已完成开发，现需对后端相关文件做针对性审查。请重点阅读 backend_fastapi/models/ai_testcase_models.py、db_updates/20260411_ai_testcase_langgraph_v5.sql、backend_fastapi/utils/sse_heartbeat.py、backend_fastapi/routes/AITestCase/AIGeneration_Router.py、backend_fastapi/services/AITestCase/context_builder_service.py、backend_fastapi/services/AITestCase/ai_testcase_service.py、backend_fastapi/core/config.py、backend_fastapi/services/AITestCase/dify_agent_service.py、backend_fastapi/routes/AITestCase/schemas.py，并结合项目规范核对六个新增ORM模型字段是否与DDL 1:1一致、SSE心跳包装函数签名是否与调用方完全匹配、路由层是否越权承载业务逻辑、弃用配置是否存在硬编码与兼容性问题，以及新增模型是否遗漏导出入口。",
+  "artifact_paths": [
+    "backend_fastapi/models/ai_testcase_models.py",
+    "db_updates/20260411_ai_testcase_langgraph_v5.sql",
+    "backend_fastapi/routes/AITestCase/AIGeneration_Router.py",
+    "backend_fastapi/utils/sse_heartbeat.py",
+    "artifacts/agent_workflow/ai_testcase_code_review_20260415/workflow_board.md"
+  ],
+  "focus_points": [
+    "六个新增ORM模型字段与DDL完全一致",
+    "sse_heartbeat_wrapper签名与调用方完全匹配",
+    "路由层仅做解析和调用，业务逻辑仍在Service层",
+    "配置与弃用逻辑不存在硬编码地址或敏感信息",
+    "新增模型的导入导出入口完整"
+  ],
+  "workflow_board": "artifacts/agent_workflow/ai_testcase_code_review_20260415/workflow_board.md",
+  "output_contract": {
+    "must_return": [
+      "status",
+      "summary",
+      "workflow_board",
+      "artifacts",
+      "review_requests",
+      "next_actions"
+    ],
+    "max_summary_chars": 400
+  }
+}

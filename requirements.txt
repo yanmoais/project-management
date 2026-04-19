@@ -117,3 +117,10 @@ wcwidth==0.6.0
 prompt_toolkit==3.0.52
 cffi==2.0.0
 pycparser==2.23
+
+# ── LangGraph 编排引擎 ───────────────────────────────────────
+langgraph>=1.1.6
+langgraph-checkpoint-sqlite>=2.0.0
+
+# ── Gemini 模型接入 ─────────────────────────────────────────
+google-genai>=1.0.0,<2.0.0

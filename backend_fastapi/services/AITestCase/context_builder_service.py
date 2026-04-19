@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 上下文构建服务
-从平台数据库中获取结构化数据，组装为 Dify 可消费的上下文文本
+从平台数据库和本地知识索引中获取结构化数据，组装为主流程可消费的上下文文本
 """
 
 import logging
@@ -10,7 +10,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_
 from backend_fastapi.models.pm_models import PMRequirement, PMSubRequirement, PMDefect
 from backend_fastapi.models.test_mgt_models import TestCase
+from backend_fastapi.models.ai_testcase_models import AIRagRetrievalLog
 from backend_fastapi.services.AITestCase.attachment_service import AttachmentService
+from backend_fastapi.services.AITestCase.rag.local_knowledge_index_service import LocalKnowledgeIndexService
 
 logger = logging.getLogger(__name__)
 
@@ -18,7 +20,7 @@ logger = logging.getLogger(__name__)
 class ContextBuilderService:
     """
     上下文构建服务
-    从平台数据库中获取结构化数据，组装为 Dify 可消费的上下文
+    从平台数据库中获取结构化数据，并补充知识库检索摘要
     """
 
     def __init__(self):
@@ -30,6 +32,28 @@ class ContextBuilderService:
             None
         """
         self.attachment_service = AttachmentService()
+        self.local_knowledge_index_service = LocalKnowledgeIndexService()
+
+    async def build_knowledge_context(
+        self,
+        db: AsyncSession,
+        doc_ids: list[int],
+        query_text: str,
+    ) -> dict:
+        """
+        构建知识库检索上下文
+        参数：
+            db (AsyncSession): 数据库会话
+            doc_ids (list[int]): 已选知识文档ID
+            query_text (str): 本轮检索查询
+        返回：
+            dict: 知识库检索结果
+        """
+        return await self.local_knowledge_index_service.retrieve_context(
+            db=db,
+            doc_ids=doc_ids,
+            query_text=query_text,
+        )
 
     async def build_requirement_context(
         self,
@@ -180,7 +204,8 @@ class ContextBuilderService:
     async def build_full_context(
         self,
         db: AsyncSession,
-        context_config: dict
+        context_config: dict,
+        query_text: str = "",
     ) -> dict:
         """
         构建完整上下文（合并所有维度，包括附件内容）
@@ -195,8 +220,10 @@ class ContextBuilderService:
         sub_req_ids = context_config.get("sub_req_ids", [])
         defect_ids = context_config.get("defect_ids", [])
         case_ids = context_config.get("case_ids", [])
+        doc_ids = context_config.get("doc_ids", [])
         attachment_context = context_config.get("attachment_context", "") or ""
         attachments = context_config.get("attachments", []) or []
+        user_preference_context = context_config.get("user_preference_context", "") or ""
 
         if not attachment_context and attachments:
             attachment_context = self.attachment_service.build_attachment_context(attachments)
@@ -209,10 +236,41 @@ class ContextBuilderService:
             defect_context = await self.build_defect_context(db, project_id, defect_ids)
             testcase_context = await self.build_testcase_context(db, project_id, case_ids)
 
+        knowledge_result = await self.build_knowledge_context(
+            db=db,
+            doc_ids=doc_ids,
+            query_text=query_text,
+        )
+        knowledge_context = knowledge_result.get("knowledge_context", "")
+        rag_retrieved_docs = knowledge_result.get("rag_retrieved_docs", [])
+
+        # 写入 RAG 检索审计日志
+        session_id = context_config.get("session_id")
+        phase = context_config.get("phase", "context_preparing")
+        if session_id and (rag_retrieved_docs or doc_ids):
+            try:
+                retrieval_log = AIRagRetrievalLog(
+                    session_id=session_id,
+                    phase=phase,
+                    retrieval_source="local_index",
+                    doc_refs_json=[
+                        {"doc_ref": doc.get("doc_ref", ""), "score": doc.get("score", 0)}
+                        for doc in rag_retrieved_docs
+                    ] if rag_retrieved_docs else None,
+                    filter_json={"doc_ids": doc_ids, "query_text": query_text[:200]} if doc_ids else None,
+                    hit_count=len(rag_retrieved_docs),
+                )
+                db.add(retrieval_log)
+                await db.flush()
+            except Exception as exc:
+                logger.warning("写入 RAG 检索审计日志失败: %s", exc)
+
         structured_context = "\n\n".join(filter(None, [
             requirement_context,
             defect_context,
             testcase_context,
+            knowledge_context,
+            user_preference_context,
             attachment_context
         ]))
 
@@ -220,6 +278,9 @@ class ContextBuilderService:
             "requirement_context": requirement_context,
             "defect_context": defect_context,
             "testcase_context": testcase_context,
+            "knowledge_context": knowledge_context,
             "attachment_context": attachment_context,
+            "user_preference_context": user_preference_context,
+            "rag_retrieved_docs": rag_retrieved_docs,
             "structured_context": structured_context
         }

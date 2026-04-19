@@ -1,0 +1,30 @@
+{
+  "task_goal": "完成 AI 测试用例页面增强需求分析与 PRD 编写",
+  "summary": "本轮需围绕 AITestCaseView 页面 4 类增强诉求产出可直接进入开发的 PRD。重点包括：模型选择器改为可展开浏览全部模型并展示提供商；补充自定义 API Key 与多协议模型管理能力；修复 Context Window 未按历史会话实际 token 消耗展示的问题；优化会话标题、历史会话内容回显、认知背景面板交互布局，并将测试点和测试用例迁移为中间对话区的 TODO 样式展示与弹窗 CRUD。同时需要给出前后端边界、接口建议、数据结构和测试验收口径。",
+  "artifact_paths": [
+    "MD/AI测试用例生成平台_v5_深度分析与LangGraph部署手册.md",
+    "artifacts/agent_workflow/20260416_2305_ai_testcase_followups/workflow_board.md",
+    "src/views/ai-testcase",
+    "backend_fastapi/services/AITestCase",
+    "backend_fastapi/routes"
+  ],
+  "focus_points": [
+    "模型选择器与供应商展示方案",
+    "自定义模型与 API Key 管理边界",
+    "历史会话 token 统计口径",
+    "会话标题与历史消息回显策略",
+    "TODO 弹窗 CRUD 与页面风格统一"
+  ],
+  "workflow_board": "artifacts/agent_workflow/20260417_0000_ai_testcase_ui_enhancement/workflow_board.md",
+  "output_contract": {
+    "must_return": [
+      "status",
+      "summary",
+      "workflow_board",
+      "artifacts",
+      "review_requests",
+      "next_actions"
+    ],
+    "max_summary_chars": 400
+  }
+}

@@ -136,7 +136,15 @@ export class AIManagerService {
       .map((r) => {
         const tags = r.capabilityTags;
         const tagInfo = tags
-          ? `  功能：${tags.functions.join('、')}；专长：${tags.expertise.join('、')}`
+          ? [
+              `  功能：${tags.functions.join('、') || '未标注'}`,
+              `  泳道：${tags.lanes.join('、') || '未标注'}`,
+              `  专长：${tags.expertise.join('、') || '未标注'}`,
+              `  输入工件：${tags.inputArtifacts.join('、') || '无'}`,
+              `  输出工件：${tags.outputArtifacts.join('、') || '无'}`,
+              `  模型层级：${r.preferredModelTier ?? 'standard'}`,
+              `  路由模式：${r.routingMode ?? 'fixed'}`,
+            ].join('；')
           : '  （无能力标签）';
         return `- ${r.name}（${r.id}）\n  ${r.description}\n${tagInfo}`;
       })
@@ -174,7 +182,7 @@ ${userGoal}
       "order": 1,
       "description": "步骤描述",
       "requiredCapability": {
-        "function": "analyze|design|develop|review|test|fix|critique|verify",
+        "function": "analyze|design|develop|review|test|fix|critique|verify|document|security",
         "lane": "planning|implementation|review|coordination",
         "expertise": ["领域1", "领域2"]
       },
@@ -191,10 +199,13 @@ ${userGoal}
 }
 
 注意：
-1. function 字段只能是以下之一：analyze、design、develop、review、test、fix、critique、verify
+1. function 字段只能是以下之一：analyze、design、develop、review、test、fix、critique、verify、document、security
 2. lane 字段只能是以下之一：planning、implementation、review、coordination
 3. parallelGroups 中的数字代表 step 的 order，同一组内的步骤可以并行执行
-4. 请务必只输出 JSON，不要包含其他文字`;
+4. 若步骤依赖前序角色的结果，必须在 inputArtifacts 中显式声明所需工件
+5. 若存在审查步骤且后面紧跟修复步骤，应让审查通过走 approved，发现问题走 issues-found 进入修复
+6. 并行步骤只能用于彼此独立、不会争抢同一份核心输出的任务
+7. 请务必只输出 JSON，不要包含其他文字`;
   }
 
   /**
@@ -237,7 +248,7 @@ ${userGoal}
     const rawSteps = Array.isArray(raw.steps) ? raw.steps : [];
 
     const validFunctions = new Set([
-      'analyze', 'design', 'develop', 'review', 'test', 'fix', 'critique', 'verify',
+      'analyze', 'design', 'develop', 'review', 'test', 'fix', 'critique', 'verify', 'document', 'security',
     ]);
     const validLanes = new Set([
       'planning', 'implementation', 'review', 'coordination',
@@ -345,6 +356,10 @@ ${userGoal}
         case 'test':
           fallbackStrategy = 'skip';
           fallbackMessage = '未找到测试角色，产出将标记为"未测试"，请注意风险。';
+          break;
+        case 'document':
+          fallbackStrategy = 'self-handle';
+          fallbackMessage = '未找到文档角色，AI Manager 将先接管文档整理步骤，确保交付摘要不断档。';
           break;
         default:
           fallbackStrategy = 'prompt-user';

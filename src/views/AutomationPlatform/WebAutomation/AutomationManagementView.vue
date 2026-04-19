@@ -586,8 +586,8 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed, onBeforeUnmount } from 'vue'
-import { Plus, VideoPlay, ArrowRight, ArrowDown, Monitor, Platform, Connection, CollectionTag, InfoFilled, Loading, Search, Refresh, Menu, Clock, CircleCheck, CircleClose, Briefcase, Filter, CirclePlus } from '@element-plus/icons-vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { Plus, VideoPlay, ArrowRight, ArrowDown, Monitor, Platform, Connection, CollectionTag, InfoFilled, Loading, Refresh, Menu, Clock, CircleCheck, CircleClose, Briefcase, Filter, CirclePlus } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import axios from 'axios'
 import { getProjectOptions, getEnumValues } from '@/api/AutomationPlatform/WebAutomation/ProductManagement'
@@ -961,7 +961,7 @@ const groupProjects = (list) => {
                groupTitle = parsed[0]
                groupKey = groupTitle
              }
-           } catch(e) {}
+           } catch { /* 忽略 */ }
         } else {
           groupTitle = names.split(',')[0]
           groupKey = groupTitle
@@ -1009,7 +1009,7 @@ const handleTestConnection = (row) => {
          // 逗号分隔
          addresses = rawAddress.split(',').map(s => s.trim()).filter(s => s)
       }
-    } catch (e) {
+    } catch {
       // 失败则作为单个地址
       addresses = [rawAddress]
     }
@@ -1073,7 +1073,7 @@ const handleDelete = (row) => {
       } else {
         ElMessage.error(res.data.message || '删除失败')
       }
-    } catch (error) {
+    } catch {
       ElMessage.error('删除失败')
     }
   }).catch(() => {})
@@ -1109,7 +1109,7 @@ const handleExecute = async (row) => {
       row.status = 'Failed' // 失败状态
       pollingProjects.value.delete(row.id)
     }
-  } catch (error) {
+  } catch {
     ElMessage.error('触发执行失败')
     row.status = 'Failed'
     pollingProjects.value.delete(row.id)

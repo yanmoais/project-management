@@ -552,7 +552,7 @@ export default {
 
         // 切换到登录表单
         switchForm('login');
-      } catch (error) {
+      } catch {
         ElMessage.error('发送失败，请稍后重试');
       } finally {
         isLoading.value = false;

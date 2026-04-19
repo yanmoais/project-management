@@ -27,3 +27,11 @@ applyTo: "src/**"
 
 ### 配置
 - 后端接口地址等配置统一从 `src/settings.js` 读取，禁止硬编码 URL 或端口。
+
+### 代码质量红线（ESLint / TypeScript 零容忍）
+- 【强制】所有前端代码必须通过 ESLint **零警告、零错误**才可视为完成，提交前必须执行校验。
+- 【严禁空声明】禁止仅声明但从未使用的 `ref`、`computed`、`function`、`import`。声明后必须确保在 `<template>` 或 `<script>` 中有实际引用。
+- 【严禁未定义引用】模板（`<template>`）中使用的任何变量、函数、组件，在 `<script setup>` 中【必须】有对应的 `ref`/`reactive`/`computed`/`function` 定义或 `import`，不可遗漏。
+- 【try/catch 闭合】所有 `try` 块必须包含 `catch` 或 `finally` 子句，禁止裸 `try`。
+- 【未使用导入清理】从外部库或本地模块导入的符号，若在当前文件中未使用，必须立即移除。
+- 【前端开发子 Agent 交付前自检】：前端开发完成编码后，必须对所改文件执行 `get_errors` 检查，确认 0 错误后方可回传；若有报错，必须先修复再回传。

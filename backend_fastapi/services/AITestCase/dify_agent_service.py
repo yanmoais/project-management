@@ -1,22 +1,32 @@
 # -*- coding: utf-8 -*-
 """
-Dify Agent 服务
-负责与 Dify Chatflow 应用的通信、会话管理、流式响应转发
+[已弃用] Dify Agent 服务
+原用于与 Dify Chatflow 应用通信。当前主引擎已迁移至 LangGraph + Ofox，
+本文件仅在 AI_ENGINE_TYPE == "dify" 时被旧链路引用，后续版本将移除。
 """
 
 import httpx
 import json
 import logging
+import warnings
 from typing import AsyncGenerator, Optional
 from backend_fastapi.core.config import settings
 
 logger = logging.getLogger(__name__)
 
+# 首次加载时输出弃用警告
+warnings.warn(
+    "DifyAgentService 已弃用，当前主引擎为 LangGraph + Ofox。"
+    "该模块将在 v6.0 版本移除。",
+    DeprecationWarning,
+    stacklevel=2,
+)
+
 
 class DifyAgentService:
     """
-    Dify 平台 API 调用封装服务
-    负责与 Dify Chatflow 应用的通信、会话管理、知识库操作
+    [已弃用] Dify 平台 API 调用封装服务
+    仅为向后兼容保留，新功能请使用 LangGraph 链路
     """
 
     def __init__(self):
@@ -88,7 +98,6 @@ class DifyAgentService:
                         if line.startswith("data: "):
                             data_str = line[6:]
                             if data_str.strip() == "[DONE]":
-                                yield "data: [DONE]\n\n"
                                 return
                             try:
                                 data = json.loads(data_str)
@@ -115,7 +124,6 @@ class DifyAgentService:
                                         "total_tokens": usage.get("total_tokens", 0)
                                     }
                                     yield f'data: {json.dumps(sse_data, ensure_ascii=False)}\n\n'
-                                    yield "data: [DONE]\n\n"
                                     return
 
                                 elif event_type == "error":

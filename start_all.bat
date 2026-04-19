@@ -4,7 +4,7 @@ title Project Management Platform Launcher
 
 set "PROJ_DIR=%~dp0"
 set "PROJ_DIR=%PROJ_DIR:~0,-1%"
-set "VENV_PYTHON=%PROJ_DIR%\venv\Scripts\python.exe"
+set "VENV_PYTHON=%PROJ_DIR%\.venv\Scripts\python.exe"
 
 echo ========================================================
 echo  Project Management Platform - Full Service Launcher

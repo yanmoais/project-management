@@ -467,14 +467,6 @@ function handleQuery() {
   getList();
 }
 
-function resetQuery() {
-  state.queryParams = {
-    dept_name: undefined,
-    status: undefined
-  };
-  handleQuery();
-}
-
 function handleAdd(row) {
   reset();
   getDeptList().then(response => {
@@ -503,13 +495,13 @@ function submitForm() {
   formRef.value.validate(valid => {
     if (valid) {
       if (state.form.dept_id !== undefined) {
-        updateDept(state.form).then(response => {
+        updateDept(state.form).then(_response => {
           ElMessage.success("修改成功");
           state.visible = false;
           getList();
         });
       } else {
-        createDept(state.form).then(response => {
+        createDept(state.form).then(_response => {
           ElMessage.success("新增成功");
           state.visible = false;
           getList();

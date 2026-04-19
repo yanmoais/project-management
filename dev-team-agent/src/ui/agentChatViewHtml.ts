@@ -232,9 +232,13 @@ export function buildAgentChatHtml(cspSource: string): string {
     .msg-accent { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
     .msg-success { border-left-color: var(--success); }
     .msg-warning { border-left-color: var(--warning); }
+    .msg-danger { border-left-color: var(--danger); }
+    .msg-live { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warning) 24%, transparent); }
     .msg-bubble-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .msg-bubble-head-right { display: flex; align-items: center; gap: 6px; }
     .msg-bubble-role { font-size: 11px; font-weight: 600; color: var(--muted); }
     .msg-bubble-time { font-size: 11px; color: var(--muted); }
+    .msg-meta-tags { margin-top: 8px; }
 
     /* ── 角色流式卡片（Copilot Agent 风格） ── */
     .role-stream-card { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 6px; }
@@ -608,17 +612,35 @@ export function buildAgentChatHtml(cspSource: string): string {
 
     /* ══ 消息气泡渲染 ══ */
     function renderMsgBubble(msg) {
-      var toneMap = { user: 'accent', assistant: 'success', system: 'warning' };
-      var borderClass = 'msg-bubble msg-' + (toneMap[msg.role] || 'muted');
+      var fallbackToneMap = { user: 'accent', assistant: 'success', system: 'warning' };
+      var tone = msg.tone || fallbackToneMap[msg.role] || 'muted';
+      var toneClassName = tone === 'accent'
+        ? 'msg-accent'
+        : tone === 'success'
+          ? 'msg-success'
+          : tone === 'warning'
+            ? 'msg-warning'
+            : tone === 'danger'
+              ? 'msg-danger'
+              : '';
+      var borderClass = 'msg-bubble' + (toneClassName ? ' ' + toneClassName : '') + (msg.isLive ? ' msg-live' : '');
       var contentHtml = msg.role === 'user'
         ? '<div class="structured">' + escapeHtml(msg.text) + '</div>'
         : '<div class="md-content">' + renderMarkdown(msg.text) + '</div>';
+      var liveBadge = msg.isLive
+        ? '<span class="status-badge tone-warning">实时</span>'
+        : '';
+      var metaHtml = Array.isArray(msg.metaLabels) && msg.metaLabels.length > 0
+        ? '<div class="meta-tags msg-meta-tags">' + msg.metaLabels.map(function(label) {
+            return '<span class="meta-tag">' + escapeHtml(label) + '</span>';
+          }).join('') + '</div>'
+        : '';
       return '<div class="' + borderClass + '">' +
         '<div class="msg-bubble-head">' +
           '<span class="msg-bubble-role">' + escapeHtml(msg.roleLabel || msg.title) + '</span>' +
-          '<span class="msg-bubble-time">' + escapeHtml(msg.createdLabel) + '</span>' +
+          '<span class="msg-bubble-head-right">' + liveBadge + '<span class="msg-bubble-time">' + escapeHtml(msg.createdLabel) + '</span></span>' +
         '</div>' +
-        contentHtml +
+        contentHtml + metaHtml +
       '</div>';
     }
 
@@ -705,20 +727,26 @@ export function buildAgentChatHtml(cspSource: string): string {
       var messages = state.messages || [];
       var roleCards = state.roleTodoGroups || [];
       var isRunning = state.sessionStatusLabel === '执行中';
+      var hasLiveMessage = messages.some(function(msg) { return Boolean(msg.isLive); });
 
       if (!messages.length && !roleCards.length) {
         container.innerHTML = '<div class="empty-hint">输入目标开始协作</div>';
         return;
       }
 
+      if (!messages.length && roleCards.length > 0) {
+        html += renderInlineRoleCards(roleCards);
+      }
+
       for (var i = 0; i < messages.length; i++) {
         var msg = messages[i];
         html += renderMsgBubble(msg);
 
-        /* 在用户消息后，如果后续紧跟的是角色流式内容（没有 assistant 回复），插入角色卡片 */
+        /* 实时 assistant 消息下直接承接角色明细；若还没有 assistant，再退回到用户消息后展示。 */
         var isLastMsg = (i === messages.length - 1);
-        var nextIsAssistant = !isLastMsg && (messages[i + 1].role === 'assistant' || messages[i + 1].role === 'system');
-        if (msg.role === 'user' && isLastMsg && roleCards.length > 0) {
+        if (msg.isLive && roleCards.length > 0) {
+          html += renderInlineRoleCards(roleCards);
+        } else if (!hasLiveMessage && msg.role === 'user' && isLastMsg && roleCards.length > 0) {
           html += renderInlineRoleCards(roleCards);
         }
       }
@@ -741,8 +769,8 @@ export function buildAgentChatHtml(cspSource: string): string {
       restoreExpandedState(expanded);
 
       /* 流式输出或执行中时自动滚动到底部 */
-      if (isRunning || roleCards.some(function(g) {
-        return g.statusTone === 'success' || g.statusTone === 'warning';
+      if (isRunning || hasLiveMessage || roleCards.some(function(g) {
+        return g.statusTone === 'warning' || g.statusTone === 'danger';
       })) {
         var area = document.querySelector('.content-area');
         if (area) { area.scrollTop = area.scrollHeight; }

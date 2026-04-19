@@ -1,0 +1,20 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "type": "command",
+        "windows": ".\\.venv\\Scripts\\python.exe scripts\\utils\\workflow_board_executor_guard.py",
+        "cwd": ".",
+        "timeout": 10
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "windows": ".\\.venv\\Scripts\\python.exe scripts\\utils\\workflow_board_executor_guard.py",
+        "cwd": ".",
+        "timeout": 10
+      }
+    ]
+  }
+}

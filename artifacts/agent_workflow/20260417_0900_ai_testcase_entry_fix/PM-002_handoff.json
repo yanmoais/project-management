@@ -1,0 +1,29 @@
+{
+  "task_goal": "依据 PRD-001 不通过结论修订 AI 测试用例页面报错修复轻量 PRD",
+  "summary": "PRD-001 审查结论为不通过，当前轻量 PRD 还不能进入开发。请仅执行 PRD 修订，不进入前后端实现。此次修订必须完整闭环五项阻断问题：一、grouped-list 与 models/available 的协议表述不准确，需要明确真实请求方式、参数位置、返回字段与失败语义；二、保存链路没有闭环，现有 AI 模块接口层没有对应测试点/测试用例更新接口，需要补齐接口边界、调用链与字段映射，不能继续假定存在“已有接口”；三、错误码与异常流定义不完整，需要区分首屏加载、模型列表、保存动作、数据库迁移缺失等场景的返回与前端处理；四、测试覆盖口径不足，需要把接口测试、页面关键交互、异常流与回归范围写清；五、缺陷闭环定义缺失，需要明确测试发现问题后的归属、修复、复验和再验收路径。修订完成后需重新提交 PRD 审查。",
+  "artifact_paths": [
+    "MD/AI_TestCase_Entry_Fix_PRD.md",
+    "artifacts/agent_workflow/20260417_0900_ai_testcase_entry_fix/PRD-001_handoff.json",
+    "artifacts/agent_workflow/20260417_0900_ai_testcase_entry_fix/workflow_board.md"
+  ],
+  "focus_points": [
+    "grouped-list 与 models/available 的协议表述修正",
+    "测试点与测试用例保存链路的接口闭环",
+    "错误码与异常流定义补齐",
+    "测试覆盖口径补齐",
+    "缺陷闭环与复验路径定义"
+  ],
+  "workflow_board": "artifacts/agent_workflow/20260417_0900_ai_testcase_entry_fix/workflow_board.md",
+  "source_task_id": "PRD-001",
+  "output_contract": {
+    "must_return": [
+      "status",
+      "summary",
+      "workflow_board",
+      "artifacts",
+      "review_requests",
+      "next_actions"
+    ],
+    "max_summary_chars": 400
+  }
+}

@@ -55,11 +55,11 @@ const pageSizeModel = computed({
   set: (val) => emit('update:pageSize', val)
 })
 
-const handleSizeChange = (val) => {
+const handleSizeChange = (_val) => {
   emit('change')
 }
 
-const handleCurrentChange = (val) => {
+const handleCurrentChange = (_val) => {
   emit('change')
 }
 </script>

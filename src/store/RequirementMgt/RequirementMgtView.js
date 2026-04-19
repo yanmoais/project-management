@@ -387,7 +387,7 @@ export const useRequirementMgtViewStore = defineStore('RequirementMgtView', {
           return { success: true, msg: '删除成功' }
         }
         return { success: false, msg: res.msg || '删除失败' }
-      } catch (e) {
+      } catch {
         return { success: false, msg: '删除失败' }
       }
     },
@@ -414,7 +414,7 @@ export const useRequirementMgtViewStore = defineStore('RequirementMgtView', {
           return { success: true, msg: '状态更新成功', newProgress: REQUIREMENT_STATUS_PROGRESS_MAP[newStatus] }
         }
         return { success: false, msg: res.msg || '状态更新失败' }
-      } catch (e) {
+      } catch {
         return { success: false, msg: '状态更新失败' }
       }
     },
@@ -447,7 +447,7 @@ export const useRequirementMgtViewStore = defineStore('RequirementMgtView', {
           return { success: true, msg: '更新成功' }
         }
         return { success: false, msg: res.msg || '更新失败' }
-      } catch (e) {
+      } catch {
         return { success: false, msg: '更新失败' }
       }
     },
@@ -465,7 +465,7 @@ export const useRequirementMgtViewStore = defineStore('RequirementMgtView', {
           return { success: true, msg: '进度更新成功' }
         }
         return { success: false, msg: res.msg || '进度更新失败' }
-      } catch (e) {
+      } catch {
         return { success: false, msg: '进度更新失败' }
       }
     },
@@ -490,7 +490,7 @@ export const useRequirementMgtViewStore = defineStore('RequirementMgtView', {
           return { success: true, is_followed: res.data.is_followed }
         }
         return { success: false, msg: res.msg || '操作失败' }
-      } catch (e) {
+      } catch {
         return { success: false, msg: '操作失败' }
       }
     },
@@ -529,7 +529,7 @@ export const useRequirementMgtViewStore = defineStore('RequirementMgtView', {
           return { success: true, newCommentsJson: JSON.stringify(currentComments) }
         }
         return { success: false, msg: res?.msg || '提交评论失败' }
-      } catch (e) {
+      } catch {
         return { success: false, msg: '提交评论失败' }
       }
     },
@@ -560,7 +560,7 @@ export const useRequirementMgtViewStore = defineStore('RequirementMgtView', {
           return { success: true, msg: '操作成功' }
         }
         return { success: false, msg: res?.msg || '操作失败' }
-      } catch (e) {
+      } catch {
         return { success: false, msg: '操作失败' }
       }
     },

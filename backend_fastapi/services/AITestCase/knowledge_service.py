@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 AI 知识库管理服务
-处理知识库文档的上传、列表查询、删除、同步到 Dify 等业务逻辑
+处理知识库文档的上传、列表查询、删除和本地索引构建等业务逻辑
 """
 
 import os
@@ -13,8 +13,7 @@ from sqlalchemy import select, func, desc, and_
 from fastapi import UploadFile
 from backend_fastapi.models.ai_testcase_models import AIKnowledgeDocument
 from backend_fastapi.models.pm_models import PMProject
-from backend_fastapi.services.AITestCase.dify_agent_service import DifyAgentService
-from backend_fastapi.core.config import settings
+from backend_fastapi.services.AITestCase.rag.local_knowledge_index_service import LocalKnowledgeIndexService
 
 logger = logging.getLogger(__name__)
 
@@ -27,33 +26,16 @@ KNOWLEDGE_UPLOAD_DIR = os.path.join(
 class KnowledgeService:
     """
     知识库管理服务
-    负责文档上传、列表查询、删除、与 Dify 同步等操作
+    负责文档上传、列表查询、删除和本地索引重建等操作
     """
 
     def __init__(self):
         """
         初始化服务
         """
-        self.dify_service = DifyAgentService()
+        self.local_index_service = LocalKnowledgeIndexService()
         # 确保上传目录存在
         os.makedirs(KNOWLEDGE_UPLOAD_DIR, exist_ok=True)
-
-    def _get_dataset_id(self, doc_type: str) -> str:
-        """
-        根据文档类型获取对应的 Dify 数据集ID
-        参数：
-            doc_type (str): 文档类型
-        返回：
-            str: Dify 数据集ID
-        """
-        dataset_map = {
-            "requirement": settings.DIFY_DATASET_REQUIREMENT,
-            "api_doc": settings.DIFY_DATASET_API_DOC,
-            "test_case": settings.DIFY_DATASET_TEST_CASE,
-            "defect": settings.DIFY_DATASET_DEFECT,
-            "manual": settings.DIFY_DATASET_STANDARD,
-        }
-        return dataset_map.get(doc_type, settings.DIFY_DATASET_STANDARD)
 
     async def get_knowledge_tree(self, db: AsyncSession) -> dict:
         """
@@ -212,29 +194,18 @@ class KnowledgeService:
         await db.commit()
         await db.refresh(doc)
 
-        # 异步同步到 Dify（如果配置了 API Key）
-        if settings.DIFY_API_KEY:
-            dataset_id = self._get_dataset_id(doc_type)
-            if dataset_id:
-                doc.sync_status = "syncing"
-                await db.commit()
-                try:
-                    dify_doc_id = await self.dify_service.upload_document_to_knowledge(
-                        dataset_id=dataset_id,
-                        file_path=file_path,
-                        doc_name=file_name
-                    )
-                    if dify_doc_id:
-                        doc.dify_dataset_id = dataset_id
-                        doc.dify_document_id = dify_doc_id
-                        doc.sync_status = "synced"
-                        doc.sync_time = datetime.now()
-                    else:
-                        doc.sync_status = "failed"
-                except Exception as e:
-                    logger.error(f"同步文档到 Dify 失败: {e}")
-                    doc.sync_status = "failed"
-                await db.commit()
+        doc.sync_status = "syncing"
+        await db.commit()
+        try:
+            sync_result = await self.local_index_service.build_document_index(doc)
+            doc.vector_collection_name = sync_result.get("vector_collection_name")
+            doc.vector_document_id = sync_result.get("vector_document_id")
+            doc.sync_status = "synced"
+            doc.sync_time = datetime.now()
+        except Exception as exc:
+            logger.error("构建知识索引失败，doc_id=%s: %s", doc.doc_id, exc)
+            doc.sync_status = "failed"
+        await db.commit()
 
         return {
             "doc_id": doc.doc_id,
@@ -248,7 +219,7 @@ class KnowledgeService:
         doc_id: int
     ) -> None:
         """
-        删除知识库文档（软删除，同时从 Dify 删除）
+        删除知识库文档（软删除，同时删除本地索引）
         参数：
             db (AsyncSession): 数据库会话
             doc_id (int): 文档ID
@@ -262,12 +233,7 @@ class KnowledgeService:
         if not doc:
             raise ValueError("文档不存在")
 
-        # 如果已同步到 Dify，则从 Dify 删除
-        if doc.dify_dataset_id and doc.dify_document_id:
-            await self.dify_service.delete_document_from_knowledge(
-                dataset_id=doc.dify_dataset_id,
-                document_id=doc.dify_document_id
-            )
+        self.local_index_service.delete_document_index(doc.doc_id)
 
         doc.del_flag = 1
         await db.commit()
@@ -279,18 +245,17 @@ class KnowledgeService:
         doc_type: Optional[str] = None
     ) -> dict:
         """
-        手动触发知识库同步
+        手动触发知识库索引重建
         参数：
             db (AsyncSession): 数据库会话
             project_id (int): 项目ID
             doc_type (str): 文档类型（可选）
         返回：
-            dict: 同步结果统计
+            dict: 索引重建结果统计
         """
         conditions = [
             AIKnowledgeDocument.project_id == project_id,
             AIKnowledgeDocument.del_flag == 0,
-            AIKnowledgeDocument.sync_status.in_(["pending", "failed"])
         ]
         if doc_type:
             conditions.append(AIKnowledgeDocument.doc_type == doc_type)
@@ -304,8 +269,7 @@ class KnowledgeService:
         failed_count = 0
 
         for doc in docs:
-            dataset_id = self._get_dataset_id(doc.doc_type)
-            if not dataset_id or not doc.file_path:
+            if not doc.file_path:
                 failed_count += 1
                 continue
 
@@ -313,22 +277,14 @@ class KnowledgeService:
                 doc.sync_status = "syncing"
                 await db.commit()
 
-                dify_doc_id = await self.dify_service.upload_document_to_knowledge(
-                    dataset_id=dataset_id,
-                    file_path=doc.file_path,
-                    doc_name=doc.doc_name
-                )
-                if dify_doc_id:
-                    doc.dify_dataset_id = dataset_id
-                    doc.dify_document_id = dify_doc_id
-                    doc.sync_status = "synced"
-                    doc.sync_time = datetime.now()
-                    synced_count += 1
-                else:
-                    doc.sync_status = "failed"
-                    failed_count += 1
-            except Exception as e:
-                logger.error(f"同步文档 {doc.doc_name} 失败: {e}")
+                sync_result = await self.local_index_service.build_document_index(doc)
+                doc.vector_collection_name = sync_result.get("vector_collection_name")
+                doc.vector_document_id = sync_result.get("vector_document_id")
+                doc.sync_status = "synced"
+                doc.sync_time = datetime.now()
+                synced_count += 1
+            except Exception as exc:
+                logger.error("重建知识索引失败，doc_id=%s: %s", doc.doc_id, exc)
                 doc.sync_status = "failed"
                 failed_count += 1
 

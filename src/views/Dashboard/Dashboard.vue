@@ -1,3 +1,4 @@
+<!-- eslint-disable vue/multi-word-component-names -->
 <template>
   <el-container class="layout-container">
     <el-aside
@@ -26,45 +27,45 @@
           <!-- 动态菜单渲染 -->
           <template v-if="menuRoutes && menuRoutes.length > 0">
             <template
-              v-for="route in menuRoutes"
-              :key="route.path"
+              v-for="menuRoute in menuRoutes"
+              :key="menuRoute.path"
             >
               <!-- 没有子菜单 -->
               <el-menu-item 
-                v-if="!route.children || route.children.length === 0" 
-                v-show="!route.hidden"
-                :index="route.path"
+                v-if="!menuRoute.children || menuRoute.children.length === 0" 
+                v-show="!menuRoute.hidden"
+                :index="menuRoute.path"
               >
-                <el-icon v-if="route.meta && route.meta.icon">
-                  <component :is="getIconName(route.meta.icon)" />
+                <el-icon v-if="menuRoute.meta && menuRoute.meta.icon">
+                  <component :is="getIconName(menuRoute.meta.icon)" />
                 </el-icon>
                 <template #title>
-                  {{ route.meta?.title }}
+                  {{ menuRoute.meta?.title }}
                 </template>
               </el-menu-item>
 
               <!-- 有子菜单 -->
               <el-sub-menu 
                 v-else 
-                v-show="!route.hidden"
-                :index="route.path"
+                v-show="!menuRoute.hidden"
+                :index="menuRoute.path"
               >
                 <template #title>
-                  <el-icon v-if="route.meta && route.meta.icon">
-                    <component :is="getIconName(route.meta.icon)" />
+                  <el-icon v-if="menuRoute.meta && menuRoute.meta.icon">
+                    <component :is="getIconName(menuRoute.meta.icon)" />
                   </el-icon>
-                  <span>{{ route.meta?.title }}</span>
+                  <span>{{ menuRoute.meta?.title }}</span>
                 </template>
               
                 <template
-                  v-for="child in route.children"
+                  v-for="child in menuRoute.children"
                   :key="child.path"
                 >
                   <!-- 二级菜单 -->
                   <el-menu-item 
                     v-if="!child.children || child.children.length === 0"
                     v-show="!child.hidden"
-                    :index="(route.path + '/' + child.path).replace(/\/\//g, '/')"
+                    :index="(menuRoute.path + '/' + child.path).replace(/\/\//g, '/')"
                   >
                     <el-icon v-if="child.meta && child.meta.icon">
                       <component :is="getIconName(child.meta.icon)" />
@@ -78,7 +79,7 @@
                   <el-sub-menu 
                     v-else
                     v-show="!child.hidden"
-                    :index="(route.path + '/' + child.path).replace(/\/\//g, '/')"
+                    :index="(menuRoute.path + '/' + child.path).replace(/\/\//g, '/')"
                   >
                     <template #title>
                       <el-icon v-if="child.meta && child.meta.icon">
@@ -90,7 +91,7 @@
                       v-for="grandchild in child.children" 
                       v-show="!grandchild.hidden"
                       :key="grandchild.path"
-                      :index="(route.path + '/' + child.path + '/' + grandchild.path).replace(/\/\//g, '/')"
+                      :index="(menuRoute.path + '/' + child.path + '/' + grandchild.path).replace(/\/\//g, '/')"
                     >
                       <el-icon v-if="grandchild.meta && grandchild.meta.icon">
                         <component :is="getIconName(grandchild.meta.icon)" />
@@ -402,10 +403,12 @@
                       <span class="item-title">{{ item.title }}</span>
                       <span class="item-time">{{ item.create_time?.substring(5, 16) }}</span>
                     </div>
+                    <!-- eslint-disable vue/no-v-html -->
                     <div
                       class="item-content"
-                      v-html="item.content"
+                      v-html="DOMPurify.sanitize(item.content)"
                     />
+                    <!-- eslint-enable vue/no-v-html -->
                     <div
                       v-if="!item.is_read"
                       class="item-dot"
@@ -488,13 +491,16 @@ import { useUserStore } from '@/store/Auth/user'
 import { usePermissionStore } from '@/store/permission'
 import { ElMessage, ElNotification } from 'element-plus'
 import request from '@/utils/request'
+import DOMPurify from 'dompurify'
 import {
-  Odometer, User, Folder, List, Cpu, Upload,
-  CircleCheck, Stamp, Promotion, Warning, Connection, VideoPlay, Setting,
-  Expand, Fold, Bell, Delete, Menu, Document, Operation, View, Monitor, DataLine, Box,
-  Tools, Histogram, InfoFilled, Search, Star, Message, Avatar, Tickets, Plus, Refresh,
-  Edit, EditPen, Aim, Grid, Position, Sort, ScaleToOriginal, Link, Check, OfficeBuilding, Postcard, Share, CopyDocument
+  Odometer, User, Folder, List, Cpu,
+  CircleCheck, Promotion, Warning, Connection, VideoPlay, Setting,
+  Expand, Fold, Bell, Menu, Document, Operation, Monitor, DataLine, Box,
+  Avatar, Tickets,
+  EditPen, Aim, Link, Check, OfficeBuilding, Postcard
 } from '@element-plus/icons-vue'
+/* 以下图标通过动态菜单 getIconName() 间接引用，需保留导入 */
+import { Share, CopyDocument, MagicStick, Collection } from '@element-plus/icons-vue' // eslint-disable-line no-unused-vars
 
 const route = useRoute()
 const router = useRouter()
@@ -615,8 +621,8 @@ const handleMarkAllRead = async () => {
     lastUnreadCount = 0
     fetchNotifications()
     ElMessage.success('全部已读')
-  } catch (error) {
-    // ignore
+  } catch {
+    // 忽略标记全部已读异常
   }
 }
 
@@ -630,8 +636,8 @@ const handleRead = async (item) => {
     item.is_read = 1
     if (unreadCount.value > 0) unreadCount.value--
     lastUnreadCount = unreadCount.value
-  } catch (error) {
-    // ignore
+  } catch {
+    // 忽略标记已读异常
   }
 }
 

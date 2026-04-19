@@ -1060,9 +1060,8 @@ import Message from '@/utils/message'
 import { useUserList } from '@/composables/useUserList'
 import { useTransferConfirm } from '@/composables/useTransferConfirm'
 import { useUserStore } from '@/store/Auth/user'
-import request from '@/utils/request'
 import QuillEditor from '@/components/QuillEditor.vue'
-import { ArrowDown, Plus, Picture, Document, Close, Edit, Search } from '@element-plus/icons-vue'
+import { ArrowDown, Plus, Picture, Document, Close, Edit } from '@element-plus/icons-vue'
 import { ElImageViewer } from 'element-plus'
 import TestCaseListTable from '@/components/TestMgt/TestCaseListTable.vue'
 import CommonPagination from '@/components/CommonPagination.vue'
@@ -1070,12 +1069,9 @@ import RequirementSelect from '@/components/RequirementSelect.vue'
 import { useCommentScroll } from '@/composables/useCommentScroll'
 import FilePreviewDialog from '@/components/FilePreviewDialog.vue'
 import { 
-  getRequirementList,
-  getRequirementDetail,
   getTaskList,
   getModuleList,
   getProjectList,
-  getSubRequirementList
 } from '@/api/RequirementMgt/RequirementMgtView'
 import { listTestCases } from '@/api/TestMgt/TestCase'
 import {
@@ -1086,7 +1082,6 @@ import {
     DEFECT_PRIORITY_MAP,
     DEFECT_PRIORITY_TYPE_MAP,
     DEFECT_STATUS_MAP,
-    DEFECT_STATUS_TYPE_MAP,
     DEFECT_TYPE_OPTIONS,
     DEFECT_SEVERITY_OPTIONS,
     DEFECT_PRIORITY_OPTIONS,
@@ -1164,7 +1159,6 @@ const moduleOptions = ref([])
 const linkedReqOptions = ref([])
 const linkedTaskOptions = ref([])
 const linkedCaseOptions = ref([])
-const loadingReqs = ref(false)
 const loadingTasks = ref(false)
 const loadingCases = ref(false)
 const fileList = ref([])
@@ -1200,7 +1194,7 @@ const parsedComments = computed(() => {
   try {
     const comms = JSON.parse(currentDetail.value.comments)
     return Array.isArray(comms) ? comms : []
-  } catch (e) {
+  } catch {
     return []
   }
 })
@@ -1248,45 +1242,6 @@ const handleCaseSelectVisibleChange = (visible) => {
 }
 
 import { formatDateTime } from '@/utils/format'
-import { 
-    TEST_CASE_LEVEL_MAP, 
-    TEST_CASE_LEVEL_OPTIONS,
-    TEST_CASE_TYPE_MAP,
-    TEST_CASE_STATUS_MAP,
-    TEST_CASE_STATUS_TYPE_MAP,
-    TEST_CASE_LEVEL_TYPE_MAP
-} from '@/utils/constants'
-
-// Helper functions for Test Case display
-const getTestCaseTypeName = (type) => {
-    return TEST_CASE_TYPE_MAP[type] || '未知'
-}
-
-const getTestCaseLevelName = (level) => {
-    // 兼容旧数据（数字）
-    if (typeof level === 'number') {
-        const oldMap = { 1: 'P1', 2: 'P2', 3: 'P3' }
-        return oldMap[level] || level
-    }
-    return TEST_CASE_LEVEL_MAP[level] || level
-}
-
-const getTestCaseLevelTag = (level) => {
-    // 兼容旧数据
-    if (typeof level === 'number') {
-         const oldMap = { 1: 'danger', 2: 'warning', 3: 'info' }
-         return oldMap[level] || 'info'
-    }
-    return TEST_CASE_LEVEL_TYPE_MAP[level] || 'info'
-}
-
-const getTestCaseStatusName = (status) => {
-    return TEST_CASE_STATUS_MAP[status] || '未执行'
-}
-
-const getTestCaseStatusTag = (status) => {
-    return TEST_CASE_STATUS_TYPE_MAP[status] || 'info'
-}
 
 const searchCases = async (query) => {
     loadingCases.value = true
@@ -1314,66 +1269,6 @@ const searchCases = async (query) => {
         linkedCaseOptions.value = []
     } finally {
         loadingCases.value = false
-    }
-}
-
-const handleReqSelectVisibleChange = (visible) => {
-    if (visible && linkedReqOptions.value.length === 0) {
-        searchRequirements('')
-    }
-}
-
-const searchRequirements = async (query) => {
-    loadingReqs.value = true
-    try {
-        // First fetch projects if not loaded
-        if (projectOptions.value.length === 0) {
-            await fetchProjects()
-        }
-
-        const params = { page_size: 20 }
-        if (query) {
-            params.search_term = query
-        }
-
-        const [reqRes, subReqRes] = await Promise.all([
-            getRequirementList(params),
-            getSubRequirementList(params)
-        ])
-        
-        let options = []
-        
-        if (reqRes.code === 200) {
-            const reqs = reqRes.data.items || []
-            options = options.concat(reqs.map(item => {
-                const projName = item.project_name || getProjectName(item.project_id) || ''
-                const projStr = projName ? `【${projName}】` : ''
-                return {
-                    key: `req_${item.req_id}`,
-                    value: item.req_id,
-                    label: `【需求】${item.req_code || item.req_id} ${projStr} ${item.title}`
-                }
-            }))
-        }
-        
-        if (subReqRes.code === 200) {
-            const subReqs = Array.isArray(subReqRes.data) ? subReqRes.data : (subReqRes.data.items || [])
-            options = options.concat(subReqs.map(item => {
-                const projName = item.project_name || getProjectName(item.project_id) || ''
-                const projStr = projName ? `【${projName}】` : ''
-                return {
-                    key: `sub_${item.sub_req_id}`,
-                    value: item.sub_req_id,
-                    label: `【子需求】${item.sub_req_code || item.sub_req_id} ${projStr} ${item.title}`
-                }
-            }))
-        }
-        
-        linkedReqOptions.value = options
-    } catch (error) {
-        console.error(error)
-    } finally {
-        loadingReqs.value = false
     }
 }
 
@@ -1518,7 +1413,7 @@ watch(() => props.modelValue, (val) => {
       if (currentDetail.value.attachments) {
           try {
               parsedAttachments.value = typeof currentDetail.value.attachments === 'string' ? JSON.parse(currentDetail.value.attachments) : currentDetail.value.attachments
-          } catch (e) {
+          } catch {
               parsedAttachments.value = []
           }
       } else {
@@ -1630,7 +1525,7 @@ const handleSubmit = async () => {
   }
 }
 
-const handleUploadSuccess = (response, file, fileList) => {
+const handleUploadSuccess = (response, _file, _fileList) => {
     if (response.code !== 200) {
         Message.error(response.msg || '上传失败')
     }
@@ -1711,7 +1606,7 @@ const saveEdit = async (field) => {
             } else {
                 Message.error(res.msg || '转交失败')
             }
-        } catch (error) {
+        } catch {
             Message.error('转交失败')
         } finally {
             activeEditField.value = null
@@ -1780,7 +1675,7 @@ const isImage = (filename) => {
     return /\.(jpg|jpeg|png|gif|webp)$/i.test(filename)
 }
 
-const handleDetailAttachmentUpload = async (response, file, fileList) => {
+const handleDetailAttachmentUpload = async (response, _file, _fileList) => {
     if (response.code === 200) {
         const newAttachment = {
             name: response.data.name,
@@ -1908,17 +1803,6 @@ const fetchModules = async (projectId) => {
   }
 }
 
-const fetchProjects = async () => {
-    try {
-        const res = await getProjectList()
-        if (res.code === 200) {
-            projectOptions.value = res.data
-        }
-    } catch (error) {
-        console.error(error)
-    }
-}
-
 const getProjectName = (id) => {
     if (!id) return ''
     const proj = projectOptions.value.find(p => p.project_id === id)
@@ -1980,7 +1864,6 @@ const getSeverityType = (severity) => DEFECT_SEVERITY_TYPE_MAP[severity] || 'inf
 const getSeverityLabel = (severity) => DEFECT_SEVERITY_MAP[severity] || severity
 const getPriorityType = (priority) => DEFECT_PRIORITY_TYPE_MAP[priority] || 'info'
 const getPriorityLabel = (priority) => DEFECT_PRIORITY_MAP[priority] || priority
-const getStatusType = (status) => DEFECT_STATUS_TYPE_MAP[status] || 'info'
 const getStatusLabel = (status) => DEFECT_STATUS_MAP[status] || status
 
 onMounted(() => {

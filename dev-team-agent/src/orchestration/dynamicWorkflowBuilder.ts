@@ -102,6 +102,8 @@ export class DynamicWorkflowBuilder {
       });
     }
 
+    this.applyReviewFixLoopTransitions(sortedSteps, matchedRoles, plan, edges);
+
     return {
       id: `dynamic-${Date.now()}`,
       name: `动态工作流：${plan.intent}`,
@@ -186,6 +188,7 @@ export class DynamicWorkflowBuilder {
       type: nodeType,
       name: step.description,
       roleId: match.role.id,
+      inputMapping: step.inputArtifacts,
       outputArtifactType: step.outputArtifact,
       maxLoopCount: nodeType === 'review' ? (plan.qualityGate?.maxFixCycles ?? 3) : undefined,
     });
@@ -275,6 +278,179 @@ export class DynamicWorkflowBuilder {
   }
 
   /**
+   * 为相邻的审查、修复步骤补充真实回路。
+   *
+   * 参数：
+   *   sortedSteps (ExecutionPlanStep[]): 已排序步骤
+   *   matchedRoles (Map<number, RoleMatchResult | undefined>): 角色匹配结果
+   *   plan (ExecutionPlan): 原始执行计划
+   *   edges (WorkflowEdge[]): 边列表（原地修改）
+   * 返回：
+   *   void
+   */
+  private applyReviewFixLoopTransitions(
+    sortedSteps: ExecutionPlanStep[],
+    matchedRoles: Map<number, RoleMatchResult | undefined>,
+    plan: ExecutionPlan,
+    edges: WorkflowEdge[],
+  ): void {
+    for (let index = 0; index < sortedSteps.length - 1; index += 1) {
+      const reviewStep = sortedSteps[index];
+      const fixStep = sortedSteps[index + 1];
+
+      if (!this.isReviewLikeFunction(reviewStep.requiredCapability.function)) {
+        continue;
+      }
+
+      if (fixStep.requiredCapability.function !== 'fix') {
+        continue;
+      }
+
+      const reviewNodeId = this.resolveStepNodeId(reviewStep, matchedRoles, plan);
+      const fixNodeId = this.resolveStepNodeId(fixStep, matchedRoles, plan);
+      if (!reviewNodeId || !fixNodeId) {
+        continue;
+      }
+
+      const hasDirectSuccessEdge = edges.some(
+        (edge) =>
+          edge.from === reviewNodeId
+          && edge.to === fixNodeId
+          && edge.condition === 'success',
+      );
+      if (!hasDirectSuccessEdge) {
+        continue;
+      }
+
+      const approvedTargetNodeId =
+        this.findNextExecutableNodeId(sortedSteps, index + 2, matchedRoles, plan)
+        ?? 'end';
+
+      this.removeEdges(edges, reviewNodeId, undefined, 'success');
+      this.removeEdges(edges, fixNodeId, undefined, 'success');
+
+      this.upsertEdge(edges, {
+        from: reviewNodeId,
+        to: fixNodeId,
+        condition: 'issues-found',
+      });
+      this.upsertEdge(edges, {
+        from: reviewNodeId,
+        to: approvedTargetNodeId,
+        condition: 'approved',
+      });
+      this.upsertEdge(edges, {
+        from: fixNodeId,
+        to: reviewNodeId,
+        condition: 'success',
+      });
+    }
+  }
+
+  /**
+   * 解析步骤对应的节点 ID。
+   *
+   * 参数：
+   *   step (ExecutionPlanStep): 执行计划步骤
+   *   matchedRoles (Map<number, RoleMatchResult | undefined>): 角色匹配结果
+   *   plan (ExecutionPlan): 原始执行计划
+   * 返回：
+   *   string | undefined: 节点 ID
+   */
+  private resolveStepNodeId(
+    step: ExecutionPlanStep,
+    matchedRoles: Map<number, RoleMatchResult | undefined>,
+    plan: ExecutionPlan,
+  ): string | undefined {
+    const stepIndex = plan.steps.indexOf(step);
+    if (stepIndex < 0 || !matchedRoles.get(stepIndex)) {
+      return undefined;
+    }
+
+    return `step-${step.order}`;
+  }
+
+  /**
+   * 查找从指定位置开始的下一个可执行节点。
+   *
+   * 参数：
+   *   sortedSteps (ExecutionPlanStep[]): 已排序步骤
+   *   startIndex (number): 起始索引
+   *   matchedRoles (Map<number, RoleMatchResult | undefined>): 角色匹配结果
+   *   plan (ExecutionPlan): 原始执行计划
+   * 返回：
+   *   string | undefined: 节点 ID
+   */
+  private findNextExecutableNodeId(
+    sortedSteps: ExecutionPlanStep[],
+    startIndex: number,
+    matchedRoles: Map<number, RoleMatchResult | undefined>,
+    plan: ExecutionPlan,
+  ): string | undefined {
+    for (let index = startIndex; index < sortedSteps.length; index += 1) {
+      const nodeId = this.resolveStepNodeId(sortedSteps[index], matchedRoles, plan);
+      if (nodeId) {
+        return nodeId;
+      }
+    }
+
+    return undefined;
+  }
+
+  /**
+   * 删除满足条件的边。
+   *
+   * 参数：
+   *   edges (WorkflowEdge[]): 边列表
+   *   from (string): 起点节点
+   *   to (string | undefined): 可选终点节点
+   *   condition (WorkflowEdge['condition'] | undefined): 可选条件
+   * 返回：
+   *   void
+   */
+  private removeEdges(
+    edges: WorkflowEdge[],
+    from: string,
+    to?: string,
+    condition?: WorkflowEdge['condition'],
+  ): void {
+    for (let index = edges.length - 1; index >= 0; index -= 1) {
+      if (edges[index].from !== from) {
+        continue;
+      }
+      if (to && edges[index].to !== to) {
+        continue;
+      }
+      if (condition && edges[index].condition !== condition) {
+        continue;
+      }
+      edges.splice(index, 1);
+    }
+  }
+
+  /**
+   * 去重追加边。
+   *
+   * 参数：
+   *   edges (WorkflowEdge[]): 边列表
+   *   edge (WorkflowEdge): 目标边
+   * 返回：
+   *   void
+   */
+  private upsertEdge(edges: WorkflowEdge[], edge: WorkflowEdge): void {
+    if (edges.some(
+      (item) =>
+        item.from === edge.from
+        && item.to === edge.to
+        && item.condition === edge.condition,
+    )) {
+      return;
+    }
+
+    edges.push(edge);
+  }
+
+  /**
    * 根据步骤能力需求推断节点类型。
    *
    * 参数：
@@ -285,10 +461,11 @@ export class DynamicWorkflowBuilder {
   private resolveNodeType(
     step: ExecutionPlanStep,
   ): WorkflowNode['type'] {
+    if (this.isReviewLikeFunction(step.requiredCapability.function)) {
+      return 'review';
+    }
+
     switch (step.requiredCapability.function) {
-      case 'review':
-      case 'critique':
-        return 'review';
       case 'fix':
         return 'fix';
       case 'test':
@@ -298,5 +475,19 @@ export class DynamicWorkflowBuilder {
       default:
         return 'role';
     }
+  }
+
+  /**
+   * 判断能力是否属于审查类节点。
+   *
+   * 参数：
+   *   func (ExecutionPlanStep['requiredCapability']['function']): 能力类型
+   * 返回：
+   *   boolean: 是否属于审查类
+   */
+  private isReviewLikeFunction(
+    func: ExecutionPlanStep['requiredCapability']['function'],
+  ): boolean {
+    return ['review', 'critique', 'security'].includes(func);
   }
 }

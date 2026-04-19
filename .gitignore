@@ -1,3 +1,8 @@
+# Environment (敏感信息，严禁提交)
+.env
+.env.test
+.env.local
+
 # Dependencies
 node_modules/
 .venv/

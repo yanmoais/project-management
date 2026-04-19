@@ -119,7 +119,6 @@ import VueOfficeDocx from '@vue-office/docx'
 import '@vue-office/docx/lib/index.css'
 import VueOfficeExcel from '@vue-office/excel'
 import '@vue-office/excel/lib/index.css'
-import VueOfficePdf from '@vue-office/pdf'
 import { XMindEmbedViewer } from 'xmind-embed-viewer'
 import { Warning, Close } from '@element-plus/icons-vue'
 import JSZip from 'jszip'
@@ -209,7 +208,7 @@ watch(() => props.modelValue, async (val) => {
       try {
         const response = await fetch(fileUrl.value)
         txtContent.value = await response.text()
-      } catch (e) {
+      } catch {
         ElMessage.error('读取文本文件失败')
       } finally {
         loading.value = false
@@ -296,10 +295,10 @@ watch(() => props.modelValue, async (val) => {
               // 如果没有找到 content.json (可能是老版本)，直接加载原文件
               xmindViewer.load(arrayBuffer)
             }
-          } catch (error) {
+          } catch {
             xmindViewer.load(arrayBuffer)
           }
-        } catch (e) {
+        } catch {
           ElMessage.error('加载 XMind 文件失败')
         } finally {
           loading.value = false

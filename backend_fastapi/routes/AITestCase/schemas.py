@@ -38,6 +38,7 @@ class ContextConfigSchema(BaseModel):
         knowledge_doc_ids (dict): 按文档类型分组的知识库文档ID
         attachment_context (str): 用户上传文件/链接解析后的文本内容
         attachments (list): 已解析的附件材料列表
+        selected_model_id (str, optional): 用户选择的模型标识（全链路透传）
     """
     project_id: Optional[int] = Field(default=None, description="项目ID（可选）")
     req_ids: Optional[List[int]] = Field(default=[], description="关联需求ID列表")
@@ -48,6 +49,7 @@ class ContextConfigSchema(BaseModel):
     knowledge_doc_ids: Optional[dict] = Field(default={}, description="按类型分组的知识库文档ID，如 {requirement: [1,2], api_doc: [3]}")
     attachment_context: Optional[str] = Field(default="", description="用户上传文件/链接解析后的文本内容")
     attachments: Optional[List[AttachmentMaterialSchema]] = Field(default=[], description="已解析的附件材料列表")
+    selected_model_id: Optional[str] = Field(default=None, description="用户选择的模型标识（全链路透传）")
 
 
 
@@ -68,11 +70,34 @@ class CreateSessionResponse(BaseModel):
     参数：
         session_id (int): 会话ID
         session_code (str): 会话编号
-        dify_conversation_id (str): Dify 会话ID
+        langgraph_thread_id (str): LangGraph 线程ID
+        dify_conversation_id (str): [已弃用] Dify 会话ID，保留兼容
     """
     session_id: int
     session_code: str
+    langgraph_thread_id: Optional[str] = None
     dify_conversation_id: Optional[str] = None
+
+
+class ContextSnapshotResponse(BaseModel):
+    """
+    上下文快照响应
+    参数：
+        snapshot_id (int): 快照ID
+        session_id (int): 会话ID
+        phase (str): 所属阶段
+        summary_text (str): 摘要内容
+        source_refs_json (dict): 来源引用
+        token_estimate (int): 估算Token体积
+        create_time (str): 创建时间
+    """
+    snapshot_id: int
+    session_id: int
+    phase: str
+    summary_text: str
+    source_refs_json: Optional[dict] = None
+    token_estimate: int
+    create_time: Optional[str] = None
 
 
 class UpdateSessionContextRequest(BaseModel):
@@ -236,3 +261,80 @@ class ExportCasesRequest(BaseModel):
     cases: List[GeneratedCaseSchema] = Field(..., description="要导出的用例列表")
     format: str = Field(default="excel", description="导出格式: excel / xmind")
     session_code: Optional[str] = Field(default=None, description="会话编号，用于文件名")
+
+
+class UpdateSessionTitleRequest(BaseModel):
+    """
+    更新会话标题请求
+    参数：
+        title (str): 新标题，最长 256 字符
+    """
+    title: str = Field(..., description="新标题", min_length=1, max_length=256)
+
+
+class CustomModelCreateRequest(BaseModel):
+    """
+    新增自定义模型配置请求
+    参数：
+        provider_name (str): 提供商名称，如 OpenAI、Azure、Anthropic
+        api_protocol (str): API 协议类型枚举
+        api_base_url (str): API 基础地址
+        api_key (str): API 密钥（明文提交，服务端加密存储）
+        model_identifier (str): 模型标识
+        model_display_name (str, optional): 模型显示名，缺省等于 model_identifier
+        max_context_length (int, optional): 最大上下文 token 数，默认 128000
+        is_default (bool, optional): 是否设为默认模型
+    """
+    provider_name: str = Field(..., description="提供商名称", min_length=1, max_length=64)
+    api_protocol: str = Field(
+        ...,
+        description="API 协议类型：openai_compatible / azure / anthropic / custom",
+        pattern=r"^(openai_compatible|azure|anthropic|custom)$"
+    )
+    api_base_url: str = Field(..., description="API 基础地址", min_length=1, max_length=512)
+    api_key: str = Field(..., description="API 密钥（明文提交，服务端加密存储）", min_length=1, max_length=512)
+    model_identifier: str = Field(
+        ...,
+        description="模型标识（如 gpt-4o、claude-3.5-sonnet）",
+        min_length=1,
+        max_length=128,
+        pattern=r"^[a-zA-Z0-9\-_./]+$"
+    )
+    model_display_name: Optional[str] = Field(default=None, description="模型显示名，缺省等于 model_identifier", max_length=128)
+    max_context_length: Optional[int] = Field(default=128000, description="最大上下文 token 数", ge=1, le=2000000)
+    is_default: Optional[bool] = Field(default=False, description="是否设为默认模型")
+
+
+class CustomModelUpdateRequest(BaseModel):
+    """
+    更新自定义模型配置请求（所有字段可选，仅更新传入的字段）
+    参数：
+        provider_name (str, optional): 提供商名称
+        api_protocol (str, optional): API 协议类型枚举
+        api_base_url (str, optional): API 基础地址
+        api_key (str, optional): API 密钥，空字符串表示不修改
+        model_identifier (str, optional): 模型标识
+        model_display_name (str, optional): 模型显示名
+        max_context_length (int, optional): 最大上下文 token 数
+        is_default (bool, optional): 是否设为默认模型
+        is_active (bool, optional): 是否启用
+    """
+    provider_name: Optional[str] = Field(default=None, description="提供商名称", min_length=1, max_length=64)
+    api_protocol: Optional[str] = Field(
+        default=None,
+        description="API 协议类型：openai_compatible / azure / anthropic / custom",
+        pattern=r"^(openai_compatible|azure|anthropic|custom)$"
+    )
+    api_base_url: Optional[str] = Field(default=None, description="API 基础地址", min_length=1, max_length=512)
+    api_key: Optional[str] = Field(default=None, description="API 密钥，空字符串表示不修改", max_length=512)
+    model_identifier: Optional[str] = Field(
+        default=None,
+        description="模型标识",
+        min_length=1,
+        max_length=128,
+        pattern=r"^[a-zA-Z0-9\-_./]+$"
+    )
+    model_display_name: Optional[str] = Field(default=None, description="模型显示名", max_length=128)
+    max_context_length: Optional[int] = Field(default=None, description="最大上下文 token 数", ge=1, le=2000000)
+    is_default: Optional[bool] = Field(default=None, description="是否设为默认模型")
+    is_active: Optional[bool] = Field(default=None, description="是否启用")

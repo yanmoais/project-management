@@ -205,12 +205,11 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive } from 'vue'
 import { ElMessage } from 'element-plus'
 import { createProject, updateProject } from '@/api/ProjectMgt/ProjectMgtView'
 import { getSpaceDeptPermissions } from '@/api/ProjectMgt/ProjectSpace'
 import { PROJECT_TYPES, PROJECT_STATUS } from '@/utils/constants'
-import { UserFilled } from '@element-plus/icons-vue'
 
 const props = defineProps({
   userList: {
